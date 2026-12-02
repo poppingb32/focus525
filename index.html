@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巴菲特 5/25 聚焦儀表板</title>
+<meta name="description" content="巴菲特 5/25 減法法則專注力濾網：選出最關鍵的 5 件事，其餘封鎖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<style>
+  :root{
+    --paper:#f4efe4; --ink:#1c1917; --muted:#6b6257; --line:#e5dccb;
+    --sun:#f59e0b; --amber:#b45309; --day-bg:#fffaf0; --day-card:#ffffff;
+    --night:#0f172a; --night-2:#1e293b; --night-ink:#cbd5e1; --night-muted:#64748b;
+    --red:#ef4444; --yellow:#facc15; --green:#22c55e;
+    --radius:16px;
+    --sans:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+    --serif:'Noto Serif TC','Songti TC',serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    background-image:radial-gradient(circle at 10% 0%,#fff6df 0,transparent 40%),radial-gradient(circle at 100% 100%,#e8e0d0 0,transparent 45%);
+    min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 16px 80px}
+
+  /* ---------- Header ---------- */
+  .hero{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:stretch}
+  .hero-text{background:var(--ink);color:#f5f1e8;border-radius:22px;padding:32px 32px 28px;position:relative;overflow:hidden}
+  .hero-text::after{content:"5/25";position:absolute;right:-10px;bottom:-40px;font:900 150px/1 var(--serif);color:rgba(255,255,255,.05);pointer-events:none}
+  .eyebrow{font-size:13px;letter-spacing:.2em;color:var(--sun);font-weight:700;margin:0 0 10px}
+  h1{font:900 clamp(26px,4vw,40px)/1.25 var(--serif);margin:0 0 16px;letter-spacing:.02em}
+  h1 .dash{color:var(--sun)}
+  .creed{margin:0;font-size:16px;color:#d6cfc2;max-width:640px}
+  .creed b{color:#fff}
+  .creed .night-word{color:#93c5fd}
+
+  /* ---------- Traffic light ---------- */
+  .signal{border-radius:22px;padding:22px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;gap:14px;transition:border-color .3s, box-shadow .3s}
+  .signal[data-state=green]{border-color:#86efac;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
+  .signal[data-state=yellow]{border-color:#fde68a;box-shadow:0 0 0 4px rgba(250,204,21,.14)}
+  .signal[data-state=red]{border-color:#fca5a5;box-shadow:0 0 0 4px rgba(239,68,68,.16);animation:shake .45s}
+  .signal-top{display:flex;align-items:center;gap:16px}
+  .housing{display:flex;gap:10px;background:#18181b;padding:10px 12px;border-radius:40px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+  .lamp{width:38px;height:38px;border-radius:50%;background:#3f3f46;box-shadow:inset 0 -4px 8px rgba(0,0,0,.5);transition:background .25s, box-shadow .25s}
+  .lamp.red.on{background:radial-gradient(circle at 35% 35%,#fecaca,#ef4444 55%,#b91c1c);box-shadow:0 0 14px 5px rgba(239,68,68,.75),0 0 40px 10px rgba(239,68,68,.35);animation:blink .8s infinite}
+  .lamp.yellow.on{background:radial-gradient(circle at 35% 35%,#fef9c3,#facc15 55%,#ca8a04);box-shadow:0 0 14px 5px rgba(250,204,21,.7),0 0 40px 10px rgba(250,204,21,.3)}
+  .lamp.green.on{background:radial-gradient(circle at 35% 35%,#dcfce7,#22c55e 55%,#15803d);box-shadow:0 0 14px 5px rgba(34,197,94,.7),0 0 40px 10px rgba(34,197,94,.3);animation:breathe 2.6s ease-in-out infinite}
+  .signal-label{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.1em}
+  .signal-msg{margin:0;font-weight:700;font-size:16px;line-height:1.55}
+  .signal[data-state=red] .signal-msg{color:#b91c1c}
+  .signal[data-state=green] .signal-msg{color:#15803d}
+  .signal[data-state=yellow] .signal-msg{color:#92400e}
+  .signal-hint{margin:0;font-size:14px;color:var(--muted)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  /* ---------- Input ---------- */
+  .input-card{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .input-row{display:flex;gap:10px}
+  .input-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:13px 16px;border-radius:12px;border:2px solid var(--line);background:#fffdf8;outline:none;transition:border-color .2s}
+  .input-row input:focus{border-color:var(--sun)}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:transform .12s, background .2s, opacity .2s;white-space:nowrap}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:#000}
+  .btn-ghost{background:#f5efe3;color:var(--ink)}
+  .btn-ghost:hover{background:#ece3d1}
+  .btn-danger-ghost{background:transparent;color:#a8a29e}
+  .btn-danger-ghost:hover{color:#dc2626}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .meter{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+  .meter-bar{flex:1;height:8px;border-radius:8px;background:#efe7d6;overflow:hidden}
+  .meter-fill{height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:8px;transition:width .3s}
+  .meter b{color:var(--ink)}
+  .toolbar{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ---------- Zones ---------- */
+  .zones{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .zone{border-radius:22px;padding:22px;min-height:340px;position:relative;overflow:hidden}
+  .zone-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .zone-title{display:flex;align-items:center;gap:10px;margin:0;font:900 20px/1.3 var(--serif)}
+  .zone-sub{margin:0 0 16px;font-size:13px}
+  .badge{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-height:120px;position:relative}
+  .empty{text-align:center;font-size:14px;padding:26px 12px;border-radius:14px;border:2px dashed;margin-top:-120px;pointer-events:none;position:relative}
+  .list:not(:empty) + .empty{display:none}
+
+  /* Day */
+  .day{background:var(--day-bg);border:2px solid #f3e2bd;box-shadow:0 12px 40px -18px rgba(217,119,6,.35)}
+  .day::before{content:"";position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.35),transparent 70%);pointer-events:none}
+  .day .zone-title{color:#78350f}
+  .day .zone-sub{color:#92400e}
+  .day .badge{background:#fef3c7;color:#92400e}
+  .day .badge.over{background:#fee2e2;color:#b91c1c}
+  .day .empty{border-color:#f3dfb3;color:#b08a4e}
+  .day.shake{animation:shake .45s}
+
+  .card{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 12px 12px 10px;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .day-card{background:var(--day-card);box-shadow:0 2px 0 #f0e4c9,0 6px 18px -8px rgba(120,53,15,.25);border:1px solid #f4e7cb;cursor:grab;transition:box-shadow .2s, transform .2s}
+  .day-card:hover{box-shadow:0 2px 0 #f0e4c9,0 10px 24px -8px rgba(120,53,15,.35)}
+  .rank{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:900 18px/1 var(--serif);color:#fff;background:linear-gradient(145deg,#fbbf24,#d97706);box-shadow:0 3px 8px -2px rgba(217,119,6,.6)}
+  .day-card.overflow{border:2px dashed #fca5a5;background:#fff5f5}
+  .day-card.overflow .rank{background:linear-gradient(145deg,#f87171,#dc2626);font-family:var(--sans);font-size:16px}
+  .over-tag{display:inline-block;font-size:11px;font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+  .text{flex:1;min-width:0;margin:0;font-size:15.5px;font-weight:500;word-break:break-word;position:relative}
+  .actions{display:flex;gap:4px;flex:none}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:0;display:grid;place-items:center;background:transparent;transition:background .15s,color .15s,transform .1s}
+  .icon-btn:active{transform:scale(.9)}
+  .icon-btn svg{width:19px;height:19px}
+  .day-card .icon-btn{color:#a8a29e}
+  .day-card .icon-btn.done:hover{background:#dcfce7;color:#15803d}
+  .day-card .icon-btn.moon:hover{background:#e0e7ff;color:#3730a3}
+  .icon-btn.del:hover{background:#fee2e2;color:#dc2626}
+
+  /* completing animation */
+  .text .strike{position:absolute;left:0;top:52%;height:2.5px;width:0;background:#16a34a;border-radius:2px}
+  .card.completing{background:#f0fdf4;border-color:#bbf7d0}
+  .card.completing .strike{animation:strike .5s ease-out forwards}
+  .card.completing .text{color:#15803d}
+  .card.completing .rank{background:linear-gradient(145deg,#4ade80,#16a34a)}
+  @keyframes strike{to{width:100%}}
+  .spark{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:60;animation:spark .9s ease-out forwards}
+  @keyframes spark{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+
+  /* Night */
+  .night{background:var(--night);color:var(--night-ink);border:2px solid #1e293b;
+    background-image:
+      radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.5),transparent),
+      radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.45),transparent),
+      radial-gradient(1.4px 1.4px at 88% 64%,rgba(255,255,255,.35),transparent),
+      radial-gradient(1px 1px at 34% 82%,rgba(255,255,255,.3),transparent),
+      radial-gradient(1px 1px at 60% 40%,rgba(255,255,255,.25),transparent),
+      repeating-linear-gradient(-45deg,rgba(148,163,184,.035) 0 2px,transparent 2px 14px);
+  }
+  .night::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;
+    background:repeating-linear-gradient(-45deg,rgba(250,204,21,.55) 0 12px,rgba(15,23,42,1) 12px 24px);opacity:.55}
+  .night .zone-title{color:#e2e8f0}
+  .night .zone-sub{color:var(--night-muted)}
+  .night .badge{background:#1e293b;color:#94a3b8;border:1px solid #334155}
+  .night .empty{border-color:#334155;color:#64748b}
+  .night-card{background:rgba(30,41,59,.85);border:1px solid #334155;opacity:.55;filter:saturate(.6);transition:opacity .25s, filter .25s, border-color .25s;cursor:grab}
+  .night-card:hover,.night-card:focus-within{opacity:.88;filter:none;border-color:#475569}
+  .lock{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#0b1222;color:#94a3b8;border:1px solid #334155}
+  .lock svg{width:16px;height:16px}
+  .night-card .text{color:#cbd5e1;font-weight:400}
+  .night-card .icon-btn{color:#64748b}
+  .night-card .icon-btn.sun:hover{background:rgba(245,158,11,.15);color:#fbbf24}
+  .night-card .icon-btn.sun.blocked{color:#475569}
+  .night-card .icon-btn.sun.blocked:hover{background:rgba(239,68,68,.15);color:#f87171}
+  .night-card .icon-btn.del:hover{background:rgba(239,68,68,.15);color:#f87171}
+  .night.pulse .night-card .icon-btn.sun:not(.blocked){animation:sunpulse 1.2s ease-in-out 3}
+  @keyframes sunpulse{0%,100%{background:transparent}50%{background:rgba(245,158,11,.25);color:#fbbf24}}
+
+  /* Done */
+  .done-box{margin-top:18px;border-top:1px dashed #f0d9a8;padding-top:12px}
+  .done-box summary{cursor:pointer;font-size:14px;font-weight:700;color:#15803d;list-style:none;display:flex;align-items:center;gap:6px}
+  .done-box summary::-webkit-details-marker{display:none}
+  .done-box summary::before{content:"▸";transition:transform .2s;display:inline-block}
+  .done-box[open] summary::before{transform:rotate(90deg)}
+  .done-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .done-item{display:flex;align-items:center;gap:8px;font-size:14px;color:#78716c;background:#f7fdf9;border:1px solid #dcfce7;border-radius:10px;padding:6px 6px 6px 12px}
+  .done-item .t{flex:1;text-decoration:line-through;text-decoration-color:#16a34a;word-break:break-word}
+  .done-item .icon-btn{width:30px;height:30px;color:#a8a29e}
+  .done-item .icon-btn svg{width:16px;height:16px}
+  .done-item .icon-btn.undo:hover{background:#fef3c7;color:#b45309}
+
+  /* Sortable states */
+  .sortable-ghost{opacity:.35 !important}
+  .sortable-chosen{cursor:grabbing}
+  .sortable-drag{transform:rotate(1.5deg)}
+  .handle{flex:none;color:#d6c7a8;display:grid;place-items:center;width:14px}
+  .night .handle{color:#334155}
+  .handle svg{width:14px;height:14px}
+
+  .tip{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+
+  /* Toast */
+  .toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;width:min(560px,calc(100vw - 32px));pointer-events:none}
+  .toast{pointer-events:auto;background:var(--ink);color:#fff;padding:13px 16px;border-radius:14px;font-size:14.5px;line-height:1.55;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);animation:toastIn .3s ease-out;border-left:5px solid #a8a29e}
+  .toast.success{border-left-color:var(--green)}
+  .toast.danger{border-left-color:var(--red);background:#2a0f0f}
+  .toast.info{border-left-color:var(--sun)}
+  .toast.out{animation:toastOut .3s ease-in forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateY(12px)}}
+  @keyframes toastOut{to{opacity:0;transform:translateY(12px)}}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .zones{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .wrap{padding-top:16px}
+    .hero-text{padding:24px 20px}
+    .creed{font-size:15px}
+    .input-row{flex-direction:column}
+    .input-row .btn{justify-content:center}
+    .zone{padding:18px 14px}
+    .card{gap:8px;padding:10px 8px}
+    .rank{width:30px;height:30px;font-size:15px}
+    .icon-btn{width:34px;height:34px}
+    .lamp{width:32px;height:32px}
+    .toolbar .btn{flex:1 1 auto;justify-content:center;font-size:14px;padding:11px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">WARREN BUFFETT · 5/25 RULE</p>
+      <h1>巴菲特 5/25 減法法則 <span class="dash">—</span> 專注力濾網</h1>
+      <p class="creed">寫下你所有想做的 <b>25 件事</b>，選出最關鍵的 <b>5 件</b>放進『白天聚焦區』全力執行；其餘的不是備選，而是<span class="night-word">『黑夜封鎖清單』</span>——在前 5 件完成前，<b>絕不碰觸</b>。</p>
+    </div>
+
+    <section class="signal" id="signal" data-state="yellow" aria-live="polite">
+      <div class="signal-top">
+        <div class="housing" aria-hidden="true">
+          <div class="lamp red" id="lampRed"></div>
+          <div class="lamp yellow" id="lampYellow"></div>
+          <div class="lamp green" id="lampGreen"></div>
+        </div>
+        <span class="signal-label">專注狀態燈號</span>
+      </div>
+      <p class="signal-msg" id="signalMsg"></p>
+      <p class="signal-hint" id="signalHint"></p>
+    </section>
+  </header>
+
+  <section class="input-card">
+    <form class="input-row" id="addForm" autocomplete="off">
+      <label for="goalInput" class="sr-only">新增目標</label>
+      <input id="goalInput" type="text" maxlength="80" placeholder="把腦中想做的事全部寫下來，按 Enter 新增…">
+      <button class="btn btn-primary" type="submit" id="addBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增目標
+      </button>
+    </form>
+    <div class="meter">
+      <span>目前已列出 <b id="totalCount">0</b> / 25 件</span>
+      <div class="meter-bar"><div class="meter-fill" id="meterFill" style="width:0"></div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-ghost" id="sampleBtn" type="button">🚀 載入創業者的 12 件待辦範例</button>
+      <button class="btn btn-ghost" id="copyBtn" type="button">📋 複製我的 5/25 聚焦宣言</button>
+      <button class="btn btn-ghost" id="imgBtn" type="button">🖼️ 匯出宣言圖片</button>
+      <button class="btn btn-danger-ghost" id="clearBtn" type="button">清空全部</button>
+    </div>
+  </section>
+
+  <main class="zones">
+    <section class="zone day" id="dayZone" aria-labelledby="dayTitle">
+      <div class="zone-head">
+        <h2 class="zone-title" id="dayTitle">☀️ 白天聚焦區</h2>
+        <span class="badge" id="dayBadge">0 / 5</span>
+      </div>
+      <p class="zone-sub">Daylight Zone — 最多 5 項，順位即優先序</p>
+      <ul class="list" id="dayList"></ul>
+      <div class="empty" id="dayEmpty">還沒有聚焦目標。<br>新增目標，或從黑夜區解鎖一件最關鍵的事。</div>
+
+      <details class="done-box" id="doneBox" hidden>
+        <summary>✅ 已完成戰果（<span id="doneCount">0</span>）</summary>
+        <ul class="done-list" id="doneList"></ul>
+      </details>
+    </section>
+
+    <section class="zone night" id="nightZone" aria-labelledby="nightTitle">
+      <div class="zone-head">
+        <h2 class="zone-title" id="nightTitle">🌙 黑夜封鎖區</h2>
+        <span class="badge" id="nightBadge">0 件凍結中</span>
+      </div>
+      <p class="zone-sub">Night Lockdown — Avoid-At-All-Cost｜看得見，但禁止投入時間</p>
+      <ul class="list" id="nightList"></ul>
+      <div class="empty" id="nightEmpty">封鎖區是空的。<br>把「還不錯但不是最關鍵」的事丟進來，它們才是最危險的干擾。</div>
+    </section>
+  </main>
+
+  <p class="tip">💡 可拖曳卡片調整順位，或在兩區之間移動。資料自動儲存在你的瀏覽器中。</p>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Constants ----------
+  const STORAGE_KEY = 'buffett-525-dashboard-v1';
+  const DAY_LIMIT = 5;
+  const TOTAL_LIMIT = 25;
+  const MSG = {
+    green: '燈號：綠燈｜已鎖定核心戰場，全力推進中',
+    yellow: '燈號：黃燈｜正在盤點目標，請篩選出最核心的 5 件事',
+    red: '燈號：紅燈｜注意力超載！『還不錯的機會』是成就的最大敵人，請將多餘目標移入黑夜封鎖區。'
+  };
+  const SAMPLE = [
+    '完成產品 MVP，找 10 位種子用戶實測',
+    '準備天使輪募資簡報並約 20 位投資人',
+    '每週深度訪談 5 位潛在客戶',
+    '招募第一位技術合夥人',
+    '建立官網與 Landing Page 收集名單',
+    '經營 Podcast 打造個人品牌',
+    '開設 YouTube 創業頻道',
+    '學習 AI 自動化工具並導入流程',
+    '每月參加 3 場新創社群活動拓展人脈',
+    '研究進軍東南亞市場的可行性',
+    '撰寫創業心得電子書',
+    '規劃第二條產品線'
+  ];
+
+  const ICON = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+    grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'
+  };
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  const dayList = $('dayList'), nightList = $('nightList'), doneList = $('doneList');
+  const input = $('goalInput');
+
+  // ---------- State ----------
+  let goals = load();
+  let alertUntil = 0;
+  let alertTimer = null;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) return [];
+      return data.filter(g => g && typeof g.text === 'string' && ['day', 'night', 'done'].includes(g.zone))
+        .map(g => ({ id: String(g.id || uid()), text: g.text.slice(0, 80), zone: g.zone }));
+    } catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(goals)); } catch (e) { /* storage unavailable */ }
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  const byZone = z => goals.filter(g => g.zone === z);
+  const dayCount = () => byZone('day').length;
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function commit() { save(); render(); }
+
+  // ---------- Light logic ----------
+  function lightState() {
+    const d = dayCount();
+    if (d > DAY_LIMIT || Date.now() < alertUntil) return 'red';
+    if (d >= 1 && byZone('night').length >= 1) return 'green';
+    return 'yellow';
+  }
+
+  function renderLight() {
+    const state = lightState();
+    const sig = $('signal');
+    if (sig.dataset.state !== state) {
+      sig.dataset.state = state;
+      if (state === 'red') { sig.style.animation = 'none'; void sig.offsetWidth; sig.style.animation = ''; }
+    }
+    $('lampRed').classList.toggle('on', state === 'red');
+    $('lampYellow').classList.toggle('on', state === 'yellow');
+    $('lampGreen').classList.toggle('on', state === 'green');
+    $('signalMsg').textContent = MSG[state];
+
+    const d = dayCount(), n = byZone('night').length, done = byZone('done').length;
+    let hint;
+    if (state === 'red') {
+      hint = d > DAY_LIMIT
+        ? `白天區目前 ${d} 件，超出上限 ${d - DAY_LIMIT} 件 — 點月亮 🌙 或拖曳到黑夜封鎖區。`
+        : '白天區已滿 5 件。想放入新目標？請先將其中一件移入黑夜封鎖區，或先完成一件。';
+    } else if (state === 'green') {
+      hint = `白天 ${d}/5 全力執行 · 黑夜封鎖 ${n} 件` + (done ? ` · 已完成 ${done} 件 🏆` : '');
+    } else if (goals.length === 0) {
+      hint = '第一步：把腦中所有想做的事全部寫下來（最多 25 件），不用先篩選。';
+    } else if (d === 0 && n > 0) {
+      hint = '白天區是空的 — 從黑夜區解鎖最關鍵的一件，開始全力推進。';
+    } else if (d > 0 && n === 0) {
+      hint = '目標都還在白天區。挑出最關鍵的 5 件留下，其餘移入黑夜封鎖區。';
+    } else {
+      hint = done ? `已完成 ${done} 件，繼續列出下一批目標吧。` : '繼續盤點你的目標。';
+    }
+    $('signalHint').textContent = hint;
+  }
+
+  function triggerRed(text) {
+    alertUntil = Date.now() + 3500;
+    renderLight();
+    const zone = $('dayZone');
+    zone.classList.remove('shake'); void zone.offsetWidth; zone.classList.add('shake');
+    toast(text || MSG.red, 'danger');
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(renderLight, 3600);
+  }
+  let lastReject = 0;
+  function rejectFull() {
+    if (Date.now() - lastReject < 1500) return;
+    lastReject = Date.now();
+    triggerRed('🔴 白天區已滿 5 件，拒絕放入！' + '『還不錯的機會』是成就的最大敵人——請先將白天區的一項移入黑夜封鎖區。');
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const day = byZone('day'), night = byZone('night'), done = byZone('done');
+
+    dayList.innerHTML = day.map((g, i) => {
+      const over = i >= DAY_LIMIT;
+      return `<li class="card day-card${over ? ' overflow' : ''}" data-id="${g.id}">
+        <span class="handle" aria-hidden="true">${ICON.grip}</span>
+        <span class="rank" aria-label="${over ? '超載' : '第 ' + (i + 1) + ' 順位'}">${over ? '!' : i + 1}</span>
+        <p class="text">${over ? '<span class="over-tag">超載</span>' : ''}${esc(g.text)}<span class="strike"></span></p>
+        <div class="actions">
+          <button class="icon-btn done" data-action="done" title="完成" aria-label="標記完成">${ICON.check}</button>
+          <button class="icon-btn moon" data-action="toNight" title="移入黑夜封鎖區" aria-label="移入黑夜封鎖區">${ICON.moon}</button>
+          <button class="icon-btn del" data-action="delete" title="刪除" aria-label="刪除">${ICON.trash}</button>
+        </div>
+      </li>`;
+    }).join('');
+
+    const full = day.length >= DAY_LIMIT;
+    nightList.innerHTML = night.map(g => `<li class="card night-card" data-id="${g.id}">
+        <span class="handle" aria-hidden="true">${ICON.grip}</span>
+        <span class="lock" aria-hidden="true">${ICON.lock}</span>
+        <p class="text">${esc(g.text)}</p>
+        <div class="actions">
+          <button class="icon-btn sun${full ? ' blocked' : ''}" data-action="toDay" title="${full ? '白天區已滿 5 件' : '解鎖至白天區'}" aria-label="解鎖至白天區">${ICON.sun}</button>
+          <button class="icon-btn del" data-action="delete" title="刪除" aria-label="刪除">${ICON.trash}</button>
+        </div>
+      </li>`).join('');
+
+    doneList.innerHTML = done.map(g => `<li class="done-item" data-id="${g.id}">
+        <span class="t">${esc(g.text)}</span>
+        <button class="icon-btn undo" data-action="restore" title="移回白天區" aria-label="移回白天區">${ICON.undo}</button>
+        <button class="icon-btn del" data-action="delete" title="刪除" aria-label="刪除">${ICON.trash}</button>
+      </li>`).join('');
+    $('doneBox').hidden = done.length === 0;
+    $('doneCount').textContent = done.length;
+
+    const badge = $('dayBadge');
+    badge.textContent = `${day.length} / 5`;
+    badge.classList.toggle('over', day.length > DAY_LIMIT);
+    $('nightBadge').textContent = `🔒 ${night.length} 件凍結中`;
+
+    $('totalCount').textContent = goals.length;
+    $('meterFill').style.width = Math.min(100, goals.length / TOTAL_LIMIT * 100) + '%';
+    const atCap = goals.length >= TOTAL_LIMIT;
+    $('addBtn').disabled = atCap;
+    input.placeholder = atCap ? '已達 25 件上限 — 該開始做減法了' : '把腦中想做的事全部寫下來，按 Enter 新增…';
+
+    renderLight();
+  }
+
+  // ---------- Actions ----------
+  function addGoal(text) {
+    text = text.trim().replace(/\s+/g, ' ');
+    if (!text) { input.focus(); return; }
+    if (goals.length >= TOTAL_LIMIT) {
+      toast('已列滿 25 件。5/25 法則的重點不是列更多，而是刪減——請先篩選或刪除。', 'info');
+      return;
+    }
+    if (goals.some(g => g.zone !== 'done' && g.text === text)) {
+      toast('這個目標已經在清單中了。', 'info');
+      return;
+    }
+    const before = dayCount();
+    // 新目標先插在 day 清單最後（位於 night/done 之前，順序不影響其他區）
+    goals.push({ id: uid(), text, zone: 'day' });
+    commit();
+    input.value = '';
+    if (before >= DAY_LIMIT) {
+      triggerRed(MSG.red);
+    } else if (goals.length === TOTAL_LIMIT) {
+      toast('已列滿 25 件！現在開始最重要的一步：只留下 5 件。', 'info');
+    }
+  }
+
+  function moveTo(id, zone) {
+    const idx = goals.findIndex(g => g.id === id);
+    if (idx < 0) return;
+    const [g] = goals.splice(idx, 1);
+    g.zone = zone;
+    goals.push(g); // 移到該區最後
+    commit();
+  }
+
+  function complete(id, cardEl) {
+    cardEl.classList.add('completing');
+    cardEl.querySelectorAll('button').forEach(b => b.disabled = true);
+    burst(cardEl);
+    setTimeout(() => {
+      const g = goals.find(x => x.id === id);
+      if (!g) return;
+      g.zone = 'done';
+      commit();
+      if (byZone('night').length > 0) {
+        toast('🎉 恭喜完成核心目標！現在你可以從『黑夜封鎖區』解鎖一個新目標進入白天區。', 'success');
+        const nz = $('nightZone');
+        nz.classList.remove('pulse'); void nz.offsetWidth; nz.classList.add('pulse');
+      } else {
+        toast('🎉 恭喜完成核心目標！保持專注，繼續推進下一件。', 'success');
+      }
+    }, 850);
+  }
+
+  function burst(el) {
+    const r = el.getBoundingClientRect();
+    const colors = ['#f59e0b', '#22c55e', '#facc15', '#fb923c', '#4ade80'];
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.style.left = (r.left + 40 + Math.random() * (r.width - 80)) + 'px';
+      s.style.top = (r.top + r.height / 2) + 'px';
+      s.style.background = colors[i % colors.length];
+      s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      s.style.setProperty('--dy', (-40 - Math.random() * 90) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 540) + 'deg');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+
+  function handleAction(e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn || btn.disabled) return;
+    const item = btn.closest('[data-id]');
+    const id = item.dataset.id;
+    const g = goals.find(x => x.id === id);
+    if (!g) return;
+    switch (btn.dataset.action) {
+      case 'done':
+        complete(id, item); break;
+      case 'toNight':
+        moveTo(id, 'night');
+        toast('🌙 已移入黑夜封鎖區。在前 5 件完成前，絕不碰觸。', 'info');
+        break;
+      case 'toDay':
+      case 'restore':
+        if (dayCount() >= DAY_LIMIT) { rejectFull(); return; }
+        moveTo(id, 'day');
+        toast(btn.dataset.action === 'toDay' ? '☀️ 已解鎖至白天聚焦區，全力推進！' : '已移回白天聚焦區。', 'success');
+        break;
+      case 'delete':
+        goals = goals.filter(x => x.id !== id);
+        commit();
+        break;
+    }
+  }
+  [dayList, nightList, doneList].forEach(l => l.addEventListener('click', handleAction));
+
+  // ---------- Input ----------
+  $('addForm').addEventListener('submit', e => { e.preventDefault(); addGoal(input.value); });
+  input.addEventListener('keydown', e => {
+    // 中文輸入法選字時按 Enter 不送出
+    if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault();
+  });
+
+  // ---------- Drag & drop (SortableJS) ----------
+  function syncFromDom() {
+    const ids = el => [...el.querySelectorAll(':scope > [data-id]')].map(li => li.dataset.id);
+    const map = new Map(goals.map(g => [g.id, g]));
+    const dayIds = ids(dayList), nightIds = ids(nightList);
+    const next = [];
+    dayIds.forEach(id => { const g = map.get(id); if (g) { g.zone = 'day'; next.push(g); map.delete(id); } });
+    nightIds.forEach(id => { const g = map.get(id); if (g) { g.zone = 'night'; next.push(g); map.delete(id); } });
+    map.forEach(g => next.push(g)); // done 及其他
+    goals = next;
+    commit();
+  }
+
+  if (window.Sortable) {
+    const common = {
+      animation: 180,
+      filter: 'button',
+      preventOnFilter: false,
+      delay: 180,
+      delayOnTouchOnly: true,
+      ghostClass: 'sortable-ghost',
+      chosenClass: 'sortable-chosen',
+      dragClass: 'sortable-drag'
+    };
+    Sortable.create(dayList, Object.assign({}, common, {
+      group: {
+        name: 'goals',
+        pull: true,
+        put: (to, from) => {
+          if (from.el === dayList) return true;
+          if (dayCount() < DAY_LIMIT) return true;
+          rejectFull();
+          return false;
+        }
+      },
+      onEnd: evt => {
+        syncFromDom();
+        if (evt.to === nightList) toast('🌙 已移入黑夜封鎖區。在前 5 件完成前，絕不碰觸。', 'info');
+      }
+    }));
+    Sortable.create(nightList, Object.assign({}, common, {
+      group: { name: 'goals', pull: true, put: true },
+      onEnd: evt => {
+        syncFromDom();
+        if (evt.to === dayList) toast('☀️ 已解鎖至白天聚焦區，全力推進！', 'success');
+      }
+    }));
+  }
+
+  // ---------- Toolbar ----------
+  $('sampleBtn').addEventListener('click', () => {
+    if (goals.length && !confirm('載入範例會取代目前的清單，確定嗎？')) return;
+    goals = SAMPLE.map(text => ({ id: uid(), text, zone: 'day' }));
+    commit();
+    triggerRed('已載入 12 件創業待辦——全部擠在白天區！現在請只留下最關鍵的 5 件，其餘移入黑夜封鎖區。');
+  });
+
+  $('clearBtn').addEventListener('click', () => {
+    if (!goals.length) return;
+    if (!confirm('確定要清空所有目標嗎？此動作無法復原。')) return;
+    goals = [];
+    commit();
+    toast('已清空。重新寫下你的 25 件事吧。', 'info');
+  });
+
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function manifestoText() {
+    const day = byZone('day'), night = byZone('night'), done = byZone('done');
+    const lines = ['【我的巴菲特 5/25 聚焦宣言】', `日期：${today()}`, ''];
+    lines.push('☀️ 白天聚焦區（全力執行，最多 5 件）');
+    if (day.length) day.slice(0, DAY_LIMIT).forEach((g, i) => lines.push(`${i + 1}. ${g.text}`));
+    else lines.push('（尚未設定）');
+    if (day.length > DAY_LIMIT) {
+      lines.push('', '⚠️ 待篩選（超出 5 件上限）');
+      day.slice(DAY_LIMIT).forEach(g => lines.push(`・${g.text}`));
+    }
+    lines.push('', '🌙 黑夜封鎖清單（在前 5 件完成前，絕不碰觸）');
+    if (night.length) night.forEach(g => lines.push(`🔒 ${g.text}`));
+    else lines.push('（尚未設定）');
+    if (done.length) {
+      lines.push('', '✅ 已完成');
+      done.forEach(g => lines.push(`✓ ${g.text}`));
+    }
+    lines.push('', '「成功的人和非常成功的人之間的差別，在於非常成功的人幾乎對所有事都說不。」— 華倫・巴菲特');
+    return lines.join('\n');
+  }
+
+  $('copyBtn').addEventListener('click', async () => {
+    if (!goals.length) { toast('目前還沒有目標可以複製。', 'info'); return; }
+    const text = manifestoText();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+    }
+    toast(ok ? '📋 已複製你的 5/25 聚焦宣言到剪貼簿！' : '複製失敗，請檢查瀏覽器權限。', ok ? 'success' : 'danger');
+  });
+
+  // ---------- Export image (canvas) ----------
+  function wrapText(ctx, text, maxW) {
+    const out = []; let line = '';
+    for (const ch of text) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxW && line) { out.push(line); line = ch; }
+      else line = test;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  $('imgBtn').addEventListener('click', async () => {
+    if (!goals.length) { toast('目前還沒有目標可以匯出。', 'info'); return; }
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1080, P = 72, ITEM_FONT = "500 34px 'Noto Sans TC', sans-serif", LH = 50;
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    const day = byZone('day').slice(0, DAY_LIMIT), night = byZone('night'), done = byZone('done');
+
+    ctx.font = ITEM_FONT;
+    const dayLines = day.map(g => wrapText(ctx, g.text, W - P * 2 - 90));
+    const nightLines = night.map(g => wrapText(ctx, g.text, W - P * 2 - 70));
+    const blockH = arr => arr.reduce((s, l) => s + l.length * LH + 22, 0);
+
+    const headH = 260;
+    const dayH = 120 + Math.max(blockH(dayLines), 60) + 40;
+    const nightH = 120 + Math.max(blockH(nightLines), 60) + 40;
+    const footH = done.length ? 170 : 130;
+    c.width = W; c.height = headH + dayH + nightH + footH;
+
+    // header
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(0, 0, W, headH);
+    ctx.fillStyle = '#f59e0b'; ctx.font = "700 24px 'Noto Sans TC', sans-serif";
+    ctx.fillText('WARREN BUFFETT · 5/25 RULE', P, 96);
+    ctx.fillStyle = '#ffffff'; ctx.font = "900 60px 'Noto Serif TC', serif";
+    ctx.fillText('我的 5/25 聚焦宣言', P, 172);
+    ctx.fillStyle = '#a8a29e'; ctx.font = "400 26px 'Noto Sans TC', sans-serif";
+    ctx.fillText(today(), P, 220);
+
+    // day
+    let y = headH;
+    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, y, W, dayH);
+    ctx.fillStyle = '#78350f'; ctx.font = "900 40px 'Noto Serif TC', serif";
+    ctx.fillText('☀ 白天聚焦區　全力執行', P, y + 80);
+    y += 120;
+    if (!day.length) { ctx.fillStyle = '#b08a4e'; ctx.font = ITEM_FONT; ctx.fillText('（尚未設定）', P, y + 36); }
+    dayLines.forEach((lines, i) => {
+      const cy = y + 22;
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(P + 26, cy, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = "900 30px 'Noto Serif TC', serif"; ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), P + 26, cy + 11); ctx.textAlign = 'left';
+      ctx.fillStyle = '#1c1917'; ctx.font = ITEM_FONT;
+      lines.forEach((ln, j) => ctx.fillText(ln, P + 80, y + 34 + j * LH));
+      y += lines.length * LH + 22;
+    });
+
+    // night
+    y = headH + dayH;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, y, W, nightH);
+    for (let x = -40; x < W + 40; x += 48) {
+      ctx.fillStyle = 'rgba(250,204,21,.5)';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y); ctx.lineTo(x + 16, y + 10); ctx.lineTo(x - 8, y + 10); ctx.fill();
+    }
+    ctx.fillStyle = '#e2e8f0'; ctx.font = "900 40px 'Noto Serif TC', serif";
+    ctx.fillText('☾ 黑夜封鎖清單　絕不碰觸', P, y + 84);
+    y += 124;
+    ctx.font = ITEM_FONT;
+    if (!night.length) { ctx.fillStyle = '#64748b'; ctx.fillText('（尚未設定）', P, y + 36); }
+    nightLines.forEach(lines => {
+      ctx.fillStyle = '#475569'; ctx.font = "400 30px 'Noto Sans TC', sans-serif"; ctx.fillText('🔒', P, y + 34);
+      ctx.fillStyle = 'rgba(203,213,225,.6)'; ctx.font = ITEM_FONT;
+      lines.forEach((ln, j) => ctx.fillText(ln, P + 60, y + 34 + j * LH));
+      y += lines.length * LH + 22;
+    });
+
+    // footer
+    y = headH + dayH + nightH;
+    ctx.fillStyle = '#f4efe4'; ctx.fillRect(0, y, W, footH);
+    ctx.fillStyle = '#6b6257'; ctx.font = "500 26px 'Noto Sans TC', sans-serif";
+    if (done.length) { ctx.fillStyle = '#15803d'; ctx.fillText(`✓ 已完成 ${done.length} 件核心目標`, P, y + 56); ctx.fillStyle = '#6b6257'; }
+    ctx.fillText('說「不」，才是真正的專注。', P, y + (done.length ? 110 : 76));
+
+    const a = document.createElement('a');
+    a.download = `我的525聚焦宣言-${today().replace(/\//g, '')}.png`;
+    a.href = c.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('🖼️ 宣言圖片已產生並下載。', 'success');
+  });
+
+  // ---------- Toast ----------
+  function toast(text, type = 'info') {
+    const box = $('toasts');
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.textContent = text;
+    box.appendChild(t);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, type === 'danger' ? 4500 : 3500);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
