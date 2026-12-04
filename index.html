@@ -409,7 +409,6 @@
       <span id="smartSummary"></span>
     </div>
     <div class="toolbar">
-      <button class="btn btn-ghost" id="sampleBtn" type="button">🚀 載入創業者的 12 件待辦範例</button>
       <button class="btn btn-ghost" id="copyBtn" type="button">📋 複製我的 5/25 聚焦宣言</button>
       <button class="btn btn-ghost" id="imgBtn" type="button">🖼️ 匯出宣言圖片</button>
       <button class="btn btn-ghost" id="exportBtn" type="button">💾 匯出備份</button>
@@ -486,21 +485,6 @@
     yellow: '燈號：黃燈｜正在盤點目標，請篩選出最核心的 5 件事',
     red: '燈號：紅燈｜注意力超載！『還不錯的機會』是成就的最大敵人，請將多餘目標移入黑夜封鎖區。'
   };
-  const SAMPLE = [
-    '3 月底前完成產品 MVP，找 10 位種子用戶實測',
-    '4 月 15 日前完成天使輪募資簡報並約 20 位投資人',
-    '每週深度訪談 5 位潛在客戶',
-    '第二季前招募 1 位技術合夥人',
-    '建立官網與 Landing Page 收集名單',
-    '經營 Podcast 打造個人品牌',
-    '開設 YouTube 創業頻道',
-    '學習 AI 自動化工具並導入流程',
-    '每月參加 3 場新創社群活動拓展人脈',
-    '研究進軍東南亞市場的可行性',
-    '撰寫創業心得電子書',
-    '規劃第二條產品線'
-  ];
-
   const ICON = {
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
@@ -847,13 +831,6 @@
   }
 
   // ---------- Toolbar ----------
-  $('sampleBtn').addEventListener('click', () => {
-    if (goals.length && !confirm('載入範例會取代目前的清單，確定嗎？')) return;
-    goals = SAMPLE.map(text => ({ id: uid(), text, zone: 'day' }));
-    commit();
-    triggerRed('已載入 12 件創業待辦——全部擠在白天區！現在請只留下最關鍵的 5 件，其餘移入黑夜封鎖區。');
-  });
-
   $('clearBtn').addEventListener('click', () => {
     if (!goals.length) return;
     if (!confirm('確定要清空所有目標嗎？此動作無法復原。')) return;
