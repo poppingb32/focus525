@@ -227,6 +227,126 @@
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+  /* ---------- Tabs & screens ---------- */
+  body{padding-bottom:88px}
+  .screen[hidden]{display:none !important}
+  .screen.narrow{max-width:720px;margin:0 auto}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,253,248,.97);border-top:1px solid var(--line)}
+  .nav button{flex:1;max-width:130px;border:0;background:transparent;border-radius:12px;padding:6px 4px;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .nav button span{font-size:20px;line-height:1.15;filter:grayscale(1);opacity:.55}
+  .nav button.on{color:var(--ink);background:#f3ebdc}
+  .nav button.on span{filter:none;opacity:1}
+  .toasts{bottom:92px}
+  .x-head{margin:4px 0 16px}
+  .x-head h2{font:900 24px/1.3 var(--serif);margin:0}
+  .x-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .x-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .x-empty{text-align:center;padding:36px 16px;color:var(--muted);background:#fff;border:2px dashed var(--line);border-radius:var(--radius);line-height:1.8}
+  .x-empty .btn{margin-top:14px}
+  .x-muted{color:var(--muted);font-size:14px;margin:0}
+  .cup{display:block;overflow:visible;margin:0 auto}
+  .rise{animation:rise 1.4s cubic-bezier(.2,.7,.3,1)}
+  @keyframes rise{from{transform:translateY(var(--dy))}}
+
+  /* Home */
+  .big-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px}
+  .big-pick{flex:1 0 108px;max-width:180px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+  .big-pick.on{border-color:var(--ink)}
+  .big-pick b{font-size:16px}
+  .bp-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:500}
+  .big-detail{margin-top:14px;display:flex;gap:20px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .bd-info{flex:1;min-width:0}
+  .bd-info h3{margin:0;font:900 18px/1.4 var(--serif);word-break:break-word}
+  .bd-big{font:900 42px/1.1 var(--serif);margin:6px 0 2px;color:var(--c)}
+  .bd-info p{margin:2px 0;font-size:14px}
+  .bd-note{color:var(--muted);font-size:12.5px !important}
+  .bd-tree{margin-top:12px;font-size:13.5px;border-left:3px solid var(--c);padding-left:10px;line-height:1.75;word-break:break-word}
+  .bd-tree .lv{color:var(--muted);font-weight:700;font-size:12px;margin-right:6px}
+  .grid28{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:6px}
+  .grid28 i{aspect-ratio:1;border-radius:4px;background:#efe7d6}
+  .grid28 i.on{background:var(--c)}
+  .grid28 i.today{outline:2px solid var(--ink);outline-offset:1px}
+
+  /* Today */
+  .td-tools{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--muted);margin-bottom:10px}
+  .snd-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px}
+  .td-top{display:flex;align-items:center;gap:18px}
+  .td-pct{font:900 40px/1 var(--serif)}
+  .td-meta{font-size:13.5px;color:var(--muted);margin-top:4px}
+  .td-meta.over{color:#dc2626;font-weight:700}
+  .tk-hint{font-size:12.5px;color:var(--muted);text-align:center;margin:0 0 4px}
+  .tk-list{display:flex;flex-direction:column;gap:10px;margin:10px 0 16px}
+  .tk{position:relative;border-radius:14px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .tk-under{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;font-size:14px;background:#e7e5e4}
+  .tk-under .l{color:#fff;visibility:hidden}
+  .tk-under .r{color:#57534e;visibility:hidden}
+  .tk-top{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:grab;transition:transform .25s ease}
+  .tk-dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+  .tk-txt{flex:1;min-width:0}
+  .tk-txt b{display:block;font-size:15.5px;font-weight:500;word-break:break-word}
+  .tk-txt small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tk-min{font-size:13px;color:var(--muted);white-space:nowrap}
+  .tk.done .tk-top{background:#f7fdf9;border-color:#bbf7d0;cursor:default}
+  .tk.done b{text-decoration:line-through;color:#78716c}
+  .tk.skip .tk-top{background:#f5f5f4;cursor:default}
+  .tk.skip .tk-txt{opacity:.6}
+  .tk-undo{border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;padding:4px}
+  .drop{position:absolute;width:14px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:30;pointer-events:none;transition:top .38s ease-out,left .38s ease-out,height .3s ease-in,opacity .3s}
+  .pour-btn{width:100%;justify-content:center;font-size:16px;padding:15px}
+  .cup-tilt{transform-origin:85% 85%;animation:tilt 1s ease-in-out}
+  @keyframes tilt{40%,70%{transform:rotate(-38deg) translateX(-8px)}}
+
+  /* Plan */
+  .bud-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .bud-head label{font-size:15px;font-weight:700}
+  .bud-head input{width:76px;font:inherit;padding:6px 8px;border:2px solid var(--line);border-radius:10px;text-align:center}
+  .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:110px;align-items:end;position:relative;margin:28px 0 4px}
+  .bars i{position:relative;display:block;width:100%;max-width:36px;margin:0 auto;border-radius:6px 6px 2px 2px;background:#fbbf24;min-height:2px}
+  .bars i.over{background:#ef4444}
+  .bars em{position:absolute;left:50%;transform:translateX(-50%);top:-18px;font-style:normal;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .bud-line{position:absolute;left:0;right:0;border-top:2px dashed #a8a29e;pointer-events:none}
+  .bar-lbl{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:12px;color:var(--muted)}
+  .bud-msg{font-size:13.5px;margin:12px 0 0;font-weight:700;line-height:1.6}
+  .bud-msg.over{color:#dc2626}
+  .bud-msg.ok{color:#15803d}
+  .pick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pick-chip{border:2px solid var(--line);background:#fffdf8;border-radius:999px;padding:7px 14px;font-size:14px;text-align:left;max-width:100%;word-break:break-word}
+  .pick-chip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);font-weight:700}
+  .pl-dream{border-left:6px solid var(--c)}
+  .pl-dream h3{margin:0 0 4px;font:900 18px/1.4 var(--serif);display:flex;gap:8px;align-items:center;word-break:break-word}
+  .pl-lv{font-size:12.5px;font-weight:700;color:var(--muted);margin:14px 0 6px;letter-spacing:.03em}
+  .pl-node{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fffdf8}
+  .pl-kids{margin:6px 0 0 4px;padding-left:10px;border-left:2px dashed #e5dccb}
+  .pl-kids .pl-lv{margin-top:8px}
+  .pl-row{display:flex;gap:4px;align-items:flex-start}
+  .pl-field{flex:1;min-width:0}
+  .pl-in,.pl-new{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none}
+  .pl-in:focus,.pl-new:focus{border-color:var(--sun)}
+  .pl-warn{margin:3px 2px 0;font-size:12.5px;color:#dc2626;font-weight:700}
+  .pl-warn:empty{display:none}
+  .pl-del{flex:none;width:34px;height:40px;border:0;background:transparent;color:#a8a29e;font-size:20px;border-radius:8px}
+  .pl-del:hover{background:#fee2e2;color:#dc2626}
+  .pl-add{display:flex;gap:6px;margin-top:6px}
+  .pl-add .pl-new{border-style:dashed;font-size:14px}
+  .pl-add button{flex:none;border:0;background:var(--ink);color:#fff;border-radius:10px;width:42px;font-size:20px}
+  .pl-task{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+  .pl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13px;color:var(--muted)}
+  .pl-min{width:66px;font:inherit;padding:5px 6px;border:1.5px solid var(--line);border-radius:8px;text-align:center}
+  .days{display:flex;gap:4px;flex-wrap:wrap}
+  .days button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:13px;color:var(--muted);padding:0}
+  .days button.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+  @media (max-width:520px){
+    .big-detail{flex-direction:column;align-items:center;text-align:center}
+    .bd-tree{text-align:left;width:100%}
+    .bd-info{width:100%}
+    .x-head h2{font-size:22px}
+    .x-card{padding:14px 12px}
+    .pl-node{padding:8px 6px;border-radius:10px}
+    .pl-kids{margin-left:0;padding-left:6px}
+    .pl-task{padding:6px}
+    .pl-del{width:28px}
+  }
+
   @media (max-width:900px){
     .hero{grid-template-columns:1fr}
     .zones{grid-template-columns:1fr}
@@ -251,6 +371,7 @@
 </head>
 <body>
 <div class="wrap">
+<section class="screen" id="scr-filter">
 
   <header class="hero">
     <div class="hero-text">
@@ -290,6 +411,8 @@
       <button class="btn btn-ghost" id="sampleBtn" type="button">🚀 載入創業者的 12 件待辦範例</button>
       <button class="btn btn-ghost" id="copyBtn" type="button">📋 複製我的 5/25 聚焦宣言</button>
       <button class="btn btn-ghost" id="imgBtn" type="button">🖼️ 匯出宣言圖片</button>
+      <button class="btn btn-ghost" id="exportBtn" type="button">💾 匯出備份</button>
+      <button class="btn btn-ghost" id="importBtn" type="button">📂 匯入備份</button>
       <button class="btn btn-danger-ghost" id="clearBtn" type="button">清空全部</button>
     </div>
   </section>
@@ -321,8 +444,32 @@
     </section>
   </main>
 
-  <p class="tip">💡 可拖曳卡片調整順位，或在兩區之間移動。資料自動儲存在你的瀏覽器中。</p>
+  <p class="tip">💡 可拖曳卡片調整順位，或在兩區之間移動。資料自動儲存在你的瀏覽器中，換手機前記得「匯出備份」。</p>
+</section>
+
+<section class="screen narrow" id="scr-home" hidden>
+  <div class="x-head"><h2>💧 夢想水杯</h2><p>每一次打卡，都是在幫夢想的水杯注水。</p></div>
+  <div id="homeBody"></div>
+</section>
+
+<section class="screen narrow" id="scr-today" hidden style="position:relative">
+  <div class="x-head"><h2>✅ 今日任務</h2><p id="todayDate"></p></div>
+  <div id="todayBody"></div>
+</section>
+
+<section class="screen narrow" id="scr-plan" hidden>
+  <div class="x-head"><h2>🪜 拆解夢想</h2><p>夢想 → 年度 → 本季 → 本週 → 每日。每層最多 3 個，只規劃到本週。</p></div>
+  <div id="planBody"></div>
+</section>
 </div>
+
+<nav class="nav" aria-label="主要分頁">
+  <button type="button" data-tab="home"><span>🏆</span>主畫面</button>
+  <button type="button" data-tab="today"><span>💧</span>今日</button>
+  <button type="button" data-tab="plan"><span>🪜</span>拆解</button>
+  <button type="button" data-tab="filter"><span>🎯</span>篩選</button>
+</nav>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
@@ -392,7 +539,7 @@
   const dayCount = () => byZone('day').length;
   const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function commit() { save(); render(); }
+  function commit() { save(); render(); refreshExtra(); }
 
   // ---------- SMART check (S 具體 / M 可衡量 / T 有期限；A、R 需自行判斷) ----------
   const RE_NUM = /[0-9０-９]|[一二兩三四五六七八九十百千萬半]/;
@@ -855,7 +1002,547 @@
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, type === 'danger' ? 4500 : 3500);
   }
 
+  // =====================================================================
+  //  夢想拆解（年 → 季 → 週 → 日）／每日打卡／水杯
+  // =====================================================================
+  const PLAN_KEY = 'buffett-525-plan-v1';
+  const TAB_KEY = 'buffett-525-tab';
+  const COLORS = ['#0f9f78', '#e2622f', '#6f63d9', '#d4537e', '#2f80d9'];
+  const MAX_DREAMS = 2, MAX_CHILD = 3;
+  const WD = [1, 2, 3, 4, 5, 6, 0];
+  const WD_NAME = { 0: '日', 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六' };
+  const SCREENS = ['home', 'today', 'plan', 'filter'];
+  let plan = loadPlan();
+  let homeSel = null, riseFor = null, actx = null, cupN = 0;
+
+  function loadPlan() {
+    const base = { budget: 240, sound: true, dreams: {}, log: {}, poured: {} };
+    try {
+      const p = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null');
+      if (p && typeof p === 'object') return Object.assign(base, p);
+    } catch (e) {}
+    return base;
+  }
+  function savePlan() { try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {} }
+
+  const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const hrs = m => String(Math.round(m / 60 * 10) / 10);
+  const qtrLabel = () => { const d = new Date(); return `${d.getFullYear()} Q${Math.floor(d.getMonth() / 3) + 1}`; };
+  const activeDreams = () => byZone('day').filter(g => plan.dreams[g.id]).map(g => ({ g, p: plan.dreams[g.id] }));
+
+  // 各層 SMART：年度看 S/M/T、季與週看 S/M（期限已隱含）、每日任務看 S
+  function levelWarn(text, level) {
+    if (!text || !text.trim()) return '';
+    const res = smartCheck(text);
+    const need = level === 'year' ? ['S', 'M', 'T'] : level === 'task' ? ['S'] : ['S', 'M'];
+    const miss = res.missing.filter(k => need.includes(k));
+    if (!miss.length) return '';
+    return '⚠ ' + miss.map(k => `${k}・${SMART_LABEL[k]}`).join('、') +
+      (res.vague.length && miss.includes('S') ? `（避免「${res.vague[0]}」這類模糊字眼）` : '');
+  }
+
+  function tasksOn(wd) {
+    const out = [];
+    activeDreams().forEach(({ g, p }) => p.tasks.forEach(t => { if (t.days.includes(wd)) out.push({ t, g, p }); }));
+    return out;
+  }
+  function dayLoad() {
+    return WD.map(wd => { const items = tasksOn(wd); return { wd, items, min: items.reduce((s, x) => s + (+x.t.min || 0), 0) }; });
+  }
+  // 已注入的水（分鐘）：過去日子的完成一律算已倒入；今天要按「倒入」才算
+  function waterOf(gid) {
+    const today = dkey(); let m = 0;
+    for (const [d, day] of Object.entries(plan.log)) {
+      for (const [tid, e] of Object.entries(day)) {
+        if (e.s === 'done' && e.g === gid && (d < today || (plan.poured[d] || []).includes(tid))) m += e.m;
+      }
+    }
+    return m;
+  }
+  // 滿杯 = 照目前每週計畫做滿一年
+  const capacityOf = p => p.tasks.reduce((s, t) => s + (+t.min || 0) * t.days.length, 0) * 52;
+
+  function todayStats() {
+    const items = tasksOn(new Date().getDay()), k = dkey(), log = plan.log[k] || {}, poured = plan.poured[k] || [];
+    const n = items.length || 1;
+    const doneItems = items.filter(x => log[x.t.id] && log[x.t.id].s === 'done');
+    const unpoured = doneItems.filter(x => !poured.includes(x.t.id)).sort((a, b) => log[a.t.id].t - log[b.t.id].t);
+    return {
+      items, log, poured, unpoured,
+      done: doneItems.length,
+      doneMin: doneItems.reduce((s, x) => s + (+x.t.min || 0), 0),
+      planned: items.reduce((s, x) => s + (+x.t.min || 0), 0),
+      layers: unpoured.map(x => ({ c: x.p.color, f: 1 / n })),
+      pct: items.length ? Math.round(doneItems.length / items.length * 100) : 0
+    };
+  }
+  function streak() {
+    const d = new Date();
+    const kept = l => l && Object.values(l).some(e => e.s === 'done' || e.s === 'skip');
+    if (!kept(plan.log[dkey(d)])) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (kept(plan.log[dkey(d)])) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  // ---------- 水杯 SVG ----------
+  function cupSvg(layers, w, h, marks, risePx) {
+    const id = 'cupclip' + (cupN++), top = 6, bot = h - 4, inset = Math.round(w * 0.13);
+    const path = `M3 ${top} L${w - 3} ${top} L${w - inset} ${bot} L${inset} ${bot} Z`;
+    const H = bot - top;
+    let y = bot, rects = '';
+    layers.forEach(l => { const hh = H * Math.min(1, Math.max(0, l.f)); if (hh <= 0) return; y -= hh; rects += `<rect x="0" y="${y.toFixed(1)}" width="${w}" height="${(hh + 0.6).toFixed(1)}" fill="${l.c}"/>`; });
+    if (rects) rects += `<rect x="0" y="${y.toFixed(1)}" width="${w}" height="3" fill="rgba(255,255,255,.45)"/>`;
+    const water = risePx ? `<g class="rise" style="--dy:${risePx.toFixed(1)}px">${rects}</g>` : rects;
+    const mk = (marks || []).map(f => { const yy = (bot - H * f).toFixed(1); return `<line x1="${w - inset - 12}" x2="${w - inset - 3}" y1="${yy}" y2="${yy}" stroke="rgba(87,83,78,.45)" stroke-width="1.5"/>`; }).join('');
+    return `<svg class="cup" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="rgba(125,170,220,.13)"/><g clip-path="url(#${id})">${water}</g>${mk}<path d="${path}" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  }
+
+  // ---------- 音效（即時合成水聲，不需音檔）＋ 震動 ----------
+  function playPour(big) {
+    try { if (navigator.vibrate) navigator.vibrate(big ? [30, 50, 30] : 25); } catch (e) {}
+    if (!plan.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime, dur = big ? 1.5 : 0.7, len = Math.floor(actx.sampleRate * dur);
+      const buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+      const src = actx.createBufferSource(); src.buffer = buf;
+      const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5;
+      f.frequency.setValueAtTime(big ? 350 : 500, t);
+      f.frequency.exponentialRampToValueAtTime(big ? 1200 : 1500, t + dur * 0.9);
+      const g = actx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f).connect(g).connect(actx.destination); src.start(t);
+      const bubbles = big ? 9 : 4;
+      for (let k = 0; k < bubbles; k++) {
+        const o = actx.createOscillator(), og = actx.createGain();
+        const st = t + 0.12 + k * (dur * 0.8 / bubbles) + Math.random() * 0.04;
+        o.frequency.setValueAtTime(300 + Math.random() * 300, st);
+        o.frequency.exponentialRampToValueAtTime(900 + Math.random() * 500, st + 0.07);
+        og.gain.setValueAtTime(0.0001, st); og.gain.exponentialRampToValueAtTime(0.14, st + 0.01); og.gain.exponentialRampToValueAtTime(0.0001, st + 0.09);
+        o.connect(og).connect(actx.destination); o.start(st); o.stop(st + 0.1);
+      }
+    } catch (e) {}
+  }
+
+  // ---------- 主畫面：夢想大水杯 ----------
+  function renderHome() {
+    const el = $('homeBody'), ds = activeDreams();
+    if (!ds.length) {
+      el.innerHTML = `<div class="x-empty">還沒有開始拆解的夢想。<br>先在「篩選」選出白天區的目標，再到「拆解」把最重要的 1～2 個夢想拆成年、季、週、日。<br><button class="btn btn-primary" type="button" data-go="plan">去拆解夢想</button></div>`;
+      return;
+    }
+    if (!ds.find(d => d.g.id === homeSel)) homeSel = ds[0].g.id;
+    const st = todayStats();
+    const info = ({ g, p }) => {
+      const cap = capacityOf(p), w = waterOf(g.id), real = cap ? Math.min(1, w / cap) : 0;
+      // 有注水就至少看得到一層薄薄的水；小於 10% 顯示一位小數
+      return { cap, w, f: w > 0 ? Math.max(real, 0.025) : 0, pct: real < 0.1 ? (Math.round(real * 1000) / 10) : Math.round(real * 100) };
+    };
+    const riseOf = (gid, cap, H) => (riseFor && riseFor[gid] && cap) ? Math.min(1, riseFor[gid] / cap) * H : 0;
+    let h = '<div class="big-row">' + ds.map(d => {
+      const { cap, f, pct } = info(d);
+      return `<button type="button" class="big-pick${d.g.id === homeSel ? ' on' : ''}" data-pick="${d.g.id}">${cupSvg([{ c: d.p.color, f }], 70, 96, [0.25, 0.5, 0.75], riseOf(d.g.id, cap, 86))}<span class="bp-name">${esc(d.g.text)}</span><b>${pct}%</b></button>`;
+    }).join('') + `<button type="button" class="big-pick" data-go="today">${cupSvg(st.layers, 54, 72)}<span class="bp-name">今日水杯</span><b>${st.pct}%</b></button></div>`;
+
+    const sel = ds.find(d => d.g.id === homeSel), { g, p } = sel, { cap, w, f, pct } = info(sel);
+    let grid = '';
+    for (let i = 27; i >= 0; i--) {
+      const dd = new Date(); dd.setDate(dd.getDate() - i);
+      const on = Object.values(plan.log[dkey(dd)] || {}).some(e => e.s === 'done' && e.g === g.id);
+      grid += `<i class="${on ? 'on' : ''}${i === 0 ? ' today' : ''}" title="${dd.getMonth() + 1}/${dd.getDate()}"></i>`;
+    }
+    const tree = `<div><span class="lv">年度</span>${esc(p.year || '（尚未設定）')}</div>` +
+      p.quarters.map(q => `<div><span class="lv">本季</span>${esc(q.text)}</div>`).join('') +
+      p.weeks.map(wk => `<div><span class="lv">本週</span>${esc(wk.text)}</div>`).join('');
+    h += `<div class="big-detail" style="--c:${p.color}">
+      <div>${cupSvg([{ c: p.color, f }], 150, 200, [0.25, 0.5, 0.75], riseOf(g.id, cap, 190))}</div>
+      <div class="bd-info">
+        <h3>${esc(g.text)}</h3>
+        <p class="bd-big">${pct}%</p>
+        <p>${cap ? `已注入 <b>${hrs(w)}</b> 小時 ／ 年度 ${hrs(cap)} 小時` : '還沒安排每日任務，先到「拆解」設定。'}</p>
+        <p class="bd-note">滿杯 = 照目前的每週計畫持續做滿一年；刻度 = 每一季。</p>
+        <div class="bd-tree">${tree}</div>
+        <p class="pl-lv">近 28 天注水紀錄</p>
+        <div class="grid28">${grid}</div>
+      </div></div>`;
+    el.innerHTML = h;
+  }
+  $('homeBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]');
+    if (b) { homeSel = b.dataset.pick; renderHome(); }
+  });
+
+  // ---------- 今日：打卡 ----------
+  function taskRow(x, e) {
+    const s = e ? e.s : '';
+    const wk = x.p.weeks.find(w => w.id === x.t.wid);
+    return `<div class="tk ${s}" data-tid="${x.t.id}">
+      <div class="tk-under"><span class="l">💧 完成注水</span><span class="r">今天略過 ⏭</span></div>
+      <div class="tk-top"><span class="tk-dot" style="background:${x.p.color}"></span>
+        <div class="tk-txt"><b>${esc(x.t.text)}</b><small>${esc(x.g.text)}${wk ? ' › ' + esc(wk.text) : ''}</small></div>
+        ${s ? `<span class="tk-min">${s === 'done' ? '✓ 已完成' : '已略過'}</span><button type="button" class="tk-undo" data-undo="${x.t.id}">復原</button>` : `<span class="tk-min">${x.t.min} 分</span>`}
+      </div></div>`;
+  }
+
+  function renderToday() {
+    const d = new Date();
+    $('todayDate').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日　星期${WD_NAME[d.getDay()]}`;
+    const el = $('todayBody');
+    if (!activeDreams().length) {
+      el.innerHTML = `<div class="x-empty">還沒有每日任務。<br>先到「拆解」把夢想拆到每日任務。<br><button class="btn btn-primary" type="button" data-go="plan">去拆解夢想</button></div>`;
+      return;
+    }
+    const st = todayStats();
+    if (!st.items.length) {
+      el.innerHTML = `<div class="x-empty">今天（星期${WD_NAME[d.getDay()]}）沒有排定的任務。<br>休息也是計畫的一部分；或到「拆解」幫任務勾選星期${WD_NAME[d.getDay()]}。<br><button class="btn btn-ghost" type="button" data-go="plan">去安排任務</button></div>`;
+      return;
+    }
+    const over = st.planned > plan.budget;
+    const allPoured = st.poured.length && !st.unpoured.length;
+    el.innerHTML = `<div class="x-card">
+        <div class="td-tools"><span>🔥 連續打卡 <b>${streak()}</b> 天</span><button type="button" class="snd-btn" data-snd>${plan.sound ? '🔊 音效開' : '🔇 音效關'}</button></div>
+        <div class="td-top">
+          <div id="todayCup">${cupSvg(st.layers, 110, 140)}</div>
+          <div>
+            <div class="td-pct">${st.pct}%</div>
+            <div class="td-meta">完成 ${st.done} / ${st.items.length} 項 · ${st.doneMin} / ${st.planned} 分鐘</div>
+            <div class="td-meta${over ? ' over' : ''}">${over ? `⏱ 今天排了 ${hrs(st.planned)} 小時，超過 ${hrs(plan.budget)} 小時預算` : `每日專注預算 ${hrs(plan.budget)} 小時`}</div>
+            ${allPoured ? '<div class="td-meta">💧 今天的水已倒入夢想杯</div>' : ''}
+          </div>
+        </div>
+      </div>
+      <p class="tk-hint">👉 往右滑：完成並注水　　👈 往左滑：今天略過</p>
+      <div class="tk-list">${st.items.map(x => taskRow(x, st.log[x.t.id])).join('')}</div>
+      <button type="button" class="btn btn-primary pour-btn" data-pour>💧 倒入夢想杯${st.unpoured.length ? `（${st.unpoured.length} 項）` : ''}</button>`;
+    bindSwipes(st.items);
+  }
+
+  function bindSwipes(items) {
+    $('todayBody').querySelectorAll('.tk:not(.done):not(.skip)').forEach(row => {
+      const top = row.querySelector('.tk-top'), under = row.querySelector('.tk-under');
+      const x = items.find(i => i.t.id === row.dataset.tid);
+      if (!x) return;
+      let x0 = null, y0 = 0, dx = 0, locked = false;
+      top.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; dx = 0; locked = false; top.style.transition = 'none'; });
+      top.addEventListener('pointermove', e => {
+        if (x0 === null) return;
+        const mx = e.clientX - x0, my = e.clientY - y0;
+        if (!locked) {
+          if (Math.abs(mx) < 8) return;
+          if (Math.abs(my) > Math.abs(mx)) { x0 = null; top.style.transition = ''; return; }
+          locked = true;
+          try { top.setPointerCapture(e.pointerId); } catch (er) {}
+        }
+        dx = mx;
+        top.style.transform = `translateX(${dx}px)`;
+        under.style.background = dx > 0 ? x.p.color : '#e7e5e4';
+        under.querySelector('.l').style.visibility = dx > 0 ? 'visible' : 'hidden';
+        under.querySelector('.r').style.visibility = dx < 0 ? 'visible' : 'hidden';
+      });
+      const end = () => {
+        if (x0 === null) return;
+        x0 = null; top.style.transition = '';
+        const th = Math.min(90, row.offsetWidth * 0.28);
+        if (dx > th) { top.style.transform = 'translateX(110%)'; setStatus(x, 'done', row); }
+        else if (dx < -th) { top.style.transform = 'translateX(-110%)'; setStatus(x, 'skip', row); }
+        else top.style.transform = '';
+      };
+      top.addEventListener('pointerup', end);
+      top.addEventListener('pointercancel', () => { x0 = null; top.style.transition = ''; top.style.transform = ''; });
+    });
+  }
+
+  function setStatus(x, s, row) {
+    const k = dkey();
+    (plan.log[k] = plan.log[k] || {})[x.t.id] = { s, m: +x.t.min || 0, g: x.g.id, t: Date.now() };
+    savePlan();
+    if (s === 'done') { playPour(false); dropAnim(row, x.p.color); }
+    setTimeout(() => {
+      renderToday(); renderHome();
+      const st = todayStats();
+      if (s === 'done' && st.done === st.items.length) toast('🎉 今天的任務全部完成！記得把水倒進夢想杯。', 'success');
+      else if (s === 'skip') toast('⏭ 今天先略過這一項，不加水，也不算失敗。', 'info');
+    }, 520);
+  }
+
+  function dropAnim(row, color) {
+    const host = $('scr-today'), cup = $('todayCup');
+    if (!cup) return;
+    const hr = host.getBoundingClientRect(), rr = row.getBoundingClientRect(), cr = cup.getBoundingClientRect();
+    const dr = document.createElement('div');
+    dr.className = 'drop'; dr.style.background = color;
+    dr.style.left = (rr.left - hr.left + 40) + 'px';
+    dr.style.top = (rr.top - hr.top + rr.height / 2) + 'px';
+    host.appendChild(dr);
+    const cx = cr.left - hr.left + cr.width / 2 - 7;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      dr.style.left = cx + 'px'; dr.style.top = (cr.top - hr.top - 30) + 'px';
+    }));
+    setTimeout(() => { dr.style.transition = 'top .3s ease-in,height .3s ease-in,opacity .25s'; dr.style.top = (cr.top - hr.top + 40) + 'px'; dr.style.height = '40px'; }, 400);
+    setTimeout(() => { dr.style.opacity = 0; }, 650);
+    setTimeout(() => dr.remove(), 950);
+  }
+
+  function pourToday() {
+    const k = dkey(), log = plan.log[k] || {}, poured = plan.poured[k] || [];
+    const ids = Object.keys(log).filter(id => log[id].s === 'done' && !poured.includes(id));
+    if (!ids.length) { toast('今日水杯還是空的——先往右滑完成任務。', 'info'); return; }
+    playPour(true);
+    const cup = $('todayCup');
+    if (cup) cup.classList.add('cup-tilt');
+    const add = {};
+    ids.forEach(id => { add[log[id].g] = (add[log[id].g] || 0) + log[id].m; });
+    setTimeout(() => {
+      plan.poured[k] = poured.concat(ids); savePlan();
+      riseFor = add; homeSel = log[ids[ids.length - 1]].g;
+      showTab('home');
+      riseFor = null;
+      const mins = Object.values(add).reduce((a, b) => a + b, 0);
+      toast(`💧 已把今天 ${mins} 分鐘的努力倒入夢想水杯！`, 'success');
+    }, 950);
+  }
+
+  $('todayBody').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if ('pour' in b.dataset) pourToday();
+    else if ('snd' in b.dataset) { plan.sound = !plan.sound; savePlan(); renderToday(); }
+    else if (b.dataset.undo) {
+      const k = dkey(), id = b.dataset.undo;
+      if (plan.log[k]) delete plan.log[k][id];
+      if (plan.poured[k]) plan.poured[k] = plan.poured[k].filter(x => x !== id);
+      savePlan(); renderToday(); renderHome();
+    }
+  });
+
+  // ---------- 拆解 ----------
+  const field = (kind, id, val, level, ph) =>
+    `<div class="pl-field"><input class="pl-in" data-kind="${kind}" data-id="${id}" data-level="${level}" value="${esc(val || '')}" placeholder="${ph}" maxlength="120"><p class="pl-warn">${esc(levelWarn(val || '', level))}</p></div>`;
+  const addRow = (kind, gid, parent, ph) =>
+    `<div class="pl-add"><input class="pl-new" data-add="${kind}" data-gid="${gid}" data-parent="${parent}" placeholder="${ph}" maxlength="120"><button type="button" data-addbtn aria-label="新增">＋</button></div>`;
+
+  function taskEditor(t) {
+    return `<div class="pl-task"><div class="pl-row">${field('t', t.id, t.text, 'task', '每日任務')}<button type="button" class="pl-del" data-del="t" data-id="${t.id}" aria-label="刪除">×</button></div>
+      <div class="pl-meta"><span>⏱</span><input type="number" class="pl-min" data-id="${t.id}" min="5" max="600" step="5" value="${t.min}" aria-label="預估分鐘"> 分鐘
+        <div class="days">${WD.map(d => `<button type="button" class="${t.days.includes(d) ? 'on' : ''}" data-day="${d}" data-id="${t.id}" aria-label="星期${WD_NAME[d]}">${WD_NAME[d]}</button>`).join('')}</div></div></div>`;
+  }
+
+  function dreamTree(g, p) {
+    let h = `<div class="x-card pl-dream" style="--c:${p.color}"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>`;
+    h += `<p class="pl-lv">🎯 年度目標（要有數字＋年底期限）</p>` + field('year', g.id, p.year, 'year', '例：2027 年底前累積 1 萬名追蹤者');
+    h += `<p class="pl-lv">📅 ${qtrLabel()} 本季目標（最多 3 個，要有數字）</p>`;
+    p.quarters.forEach(q => {
+      const weeks = p.weeks.filter(w => w.qid === q.id);
+      h += `<div class="pl-node"><div class="pl-row">${field('q', q.id, q.text, 'q', '本季目標')}<button type="button" class="pl-del" data-del="q" data-id="${q.id}" aria-label="刪除">×</button></div><div class="pl-kids"><p class="pl-lv">🗓 本週目標</p>`;
+      weeks.forEach(w => {
+        const tasks = p.tasks.filter(t => t.wid === w.id);
+        h += `<div class="pl-node"><div class="pl-row">${field('w', w.id, w.text, 'w', '本週目標')}<button type="button" class="pl-del" data-del="w" data-id="${w.id}" aria-label="刪除">×</button></div><div class="pl-kids"><p class="pl-lv">✅ 每日任務（填分鐘數、勾選星期）</p>`;
+        tasks.forEach(t => { h += taskEditor(t); });
+        if (tasks.length < MAX_CHILD) h += addRow('t', g.id, w.id, '新增每日任務，例：剪輯 1 支短影音');
+        h += `</div></div>`;
+      });
+      if (weeks.length < MAX_CHILD) h += addRow('w', g.id, q.id, '新增本週目標，例：本週發布 3 支短影音');
+      h += `</div></div>`;
+    });
+    if (p.quarters.length < MAX_CHILD) h += addRow('q', g.id, '', '新增本季目標，例：本季發布 36 支短影音');
+    return h + `</div>`;
+  }
+
+  function budgetPanel() {
+    const loads = dayLoad(), B = plan.budget, mx = Math.max(B * 1.25, ...loads.map(l => l.min));
+    const over = loads.filter(l => l.min > B);
+    let msg;
+    if (!loads.some(l => l.min)) {
+      msg = `<p class="bud-msg" style="color:var(--muted)">幫每日任務填上預估分鐘數，這裡會自動檢查每天有沒有超過專注預算。</p>`;
+    } else if (over.length) {
+      const worst = over.reduce((a, b) => (a.min >= b.min ? a : b));
+      const top = worst.items.reduce((a, b) => ((+a.t.min) >= (+b.t.min) ? a : b));
+      msg = `<p class="bud-msg over">⏱ 時間超載：${over.map(l => '週' + WD_NAME[l.wd]).join('、')}超過每日 ${hrs(B)} 小時（最多排到 ${hrs(worst.min)} 小時）。最吃時間的是「${esc(top.t.text)}」${top.t.min} 分鐘。<br>建議：① 降低頻率（每天 → 每週 3 次）② 批次作業（一天寫完 3 支腳本）③ 縮小範圍（用固定模板剪輯）。</p>`;
+    } else {
+      msg = `<p class="bud-msg ok">✓ 每天都在 ${hrs(B)} 小時的專注預算內。</p>`;
+    }
+    return `<div class="x-card"><div class="bud-head"><label for="budgetIn">⏱ 每日專注預算</label><span><input id="budgetIn" type="number" min="0.5" max="16" step="0.5" value="${hrs(B)}"> 小時</span></div>
+      <div class="bars">${loads.map(l => `<i class="${l.min > B ? 'over' : ''}" style="height:${(l.min / mx * 100).toFixed(1)}%">${l.min ? `<em>${hrs(l.min)}h</em>` : ''}</i>`).join('')}<div class="bud-line" style="bottom:${(B / mx * 100).toFixed(1)}%"></div></div>
+      <div class="bar-lbl">${loads.map(l => `<span>週${WD_NAME[l.wd]}</span>`).join('')}</div>${msg}</div>`;
+  }
+
+  function renderPlan() {
+    const day = byZone('day');
+    let h = budgetPanel();
+    h += `<div class="x-card"><p style="margin:0;font-weight:700">選擇要拆解的夢想（最多 ${MAX_DREAMS} 個）</p><p class="x-muted">來自白天聚焦區。先把最重要的 1～2 個做深，其他留在白天區。</p>`;
+    h += day.length
+      ? `<div class="pick-chips">${day.map(g => { const p = plan.dreams[g.id]; return `<button type="button" class="pick-chip${p ? ' on' : ''}" data-dream="${g.id}"${p ? ` style="--c:${p.color}"` : ''}>${p ? '✓ ' : '＋ '}${esc(g.text)}</button>`; }).join('')}</div>`
+      : `<p class="x-muted" style="margin-top:8px">白天區還沒有目標。<button class="btn btn-ghost" type="button" data-go="filter">去篩選</button></p>`;
+    h += `</div>`;
+    activeDreams().forEach(({ g, p }) => { h += dreamTree(g, p); });
+    $('planBody').innerHTML = h;
+  }
+
+  function findNode(kind, id) {
+    for (const p of Object.values(plan.dreams)) {
+      const arr = kind === 'q' ? p.quarters : kind === 'w' ? p.weeks : p.tasks;
+      const n = arr.find(x => x.id === id);
+      if (n) return n;
+    }
+    return null;
+  }
+
+  function toggleDream(id) {
+    if (plan.dreams[id]) {
+      const p = plan.dreams[id];
+      if ((p.year || p.quarters.length) && !confirm('停止拆解這個夢想？已規劃的年、季、週、日目標會被刪除（過去的打卡紀錄會保留）。')) return;
+      delete plan.dreams[id];
+    } else {
+      if (activeDreams().length >= MAX_DREAMS) { toast(`一次最多拆解 ${MAX_DREAMS} 個夢想——先把最重要的做深，再擴張。`, 'info'); return; }
+      const used = Object.values(plan.dreams).map(p => p.color);
+      plan.dreams[id] = { color: COLORS.find(c => !used.includes(c)) || COLORS[0], year: '', quarters: [], weeks: [], tasks: [] };
+    }
+    savePlan(); refreshExtra();
+  }
+
+  function addItem(inp) {
+    const kind = inp.dataset.add, gid = inp.dataset.gid, parent = inp.dataset.parent, text = inp.value.trim();
+    const p = plan.dreams[gid];
+    if (!p) return;
+    if (!text) { inp.focus(); return; }
+    const full = () => toast('每一層最多 3 個——減法也適用在這裡。', 'info');
+    if (kind === 'q') { if (p.quarters.length >= MAX_CHILD) return full(); p.quarters.push({ id: uid(), text }); }
+    if (kind === 'w') { if (p.weeks.filter(w => w.qid === parent).length >= MAX_CHILD) return full(); p.weeks.push({ id: uid(), text, qid: parent }); }
+    if (kind === 't') { if (p.tasks.filter(t => t.wid === parent).length >= MAX_CHILD) return full(); p.tasks.push({ id: uid(), text, min: 30, days: [1, 2, 3, 4, 5], wid: parent }); }
+    savePlan(); renderPlan();
+    const again = $('planBody').querySelector(`.pl-new[data-add="${kind}"][data-gid="${gid}"][data-parent="${parent}"]`);
+    if (again) again.focus();
+  }
+
+  function delItem(kind, id) {
+    const hasKids = kind === 'q' ? Object.values(plan.dreams).some(p => p.weeks.some(w => w.qid === id))
+      : kind === 'w' ? Object.values(plan.dreams).some(p => p.tasks.some(t => t.wid === id)) : false;
+    if (hasKids && !confirm('刪除這個目標，底下的子目標和每日任務也會一起刪除。確定嗎？')) return;
+    for (const p of Object.values(plan.dreams)) {
+      if (kind === 'q') {
+        const wids = p.weeks.filter(w => w.qid === id).map(w => w.id);
+        p.quarters = p.quarters.filter(q => q.id !== id);
+        p.weeks = p.weeks.filter(w => w.qid !== id);
+        p.tasks = p.tasks.filter(t => !wids.includes(t.wid));
+      } else if (kind === 'w') {
+        p.weeks = p.weeks.filter(w => w.id !== id);
+        p.tasks = p.tasks.filter(t => t.wid !== id);
+      } else {
+        p.tasks = p.tasks.filter(t => t.id !== id);
+      }
+    }
+    savePlan(); renderPlan();
+  }
+
+  const pb = $('planBody');
+  pb.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.dream) toggleDream(b.dataset.dream);
+    else if (b.dataset.del) delItem(b.dataset.del, b.dataset.id);
+    else if ('addbtn' in b.dataset) addItem(b.previousElementSibling);
+    else if (b.dataset.day) {
+      const n = findNode('t', b.dataset.id), d = +b.dataset.day;
+      if (!n) return;
+      n.days = n.days.includes(d) ? n.days.filter(x => x !== d) : n.days.concat(d);
+      savePlan(); renderPlan();
+    }
+  });
+  pb.addEventListener('input', e => {
+    const i = e.target;
+    if (i.classList.contains('pl-in')) i.parentElement.querySelector('.pl-warn').textContent = levelWarn(i.value, i.dataset.level);
+  });
+  pb.addEventListener('change', e => {
+    const i = e.target;
+    if (i.classList.contains('pl-in')) {
+      if (i.dataset.kind === 'year') { if (plan.dreams[i.dataset.id]) plan.dreams[i.dataset.id].year = i.value.trim(); }
+      else { const n = findNode(i.dataset.kind, i.dataset.id); if (n) n.text = i.value.trim(); }
+      savePlan();
+    } else if (i.classList.contains('pl-min')) {
+      const n = findNode('t', i.dataset.id);
+      if (n) n.min = Math.min(600, Math.max(5, Math.round(+i.value || 30)));
+      savePlan(); renderPlan();
+    } else if (i.id === 'budgetIn') {
+      plan.budget = Math.min(960, Math.max(30, Math.round((parseFloat(i.value) || 4) * 60)));
+      savePlan(); renderPlan();
+    }
+  });
+  pb.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    const i = e.target;
+    if (i.classList.contains('pl-new')) { e.preventDefault(); addItem(i); }
+    else if (i.classList.contains('pl-in')) { e.preventDefault(); i.blur(); }
+  });
+
+  // ---------- 分頁 ----------
+  function refreshExtra() {
+    let changed = false;
+    Object.keys(plan.dreams).forEach(id => { if (!goals.some(g => g.id === id)) { delete plan.dreams[id]; changed = true; } });
+    if (changed) savePlan();
+    renderHome(); renderToday(); renderPlan();
+  }
+  function showTab(name) {
+    if (!SCREENS.includes(name)) name = 'filter';
+    SCREENS.forEach(s => {
+      $('scr-' + s).hidden = s !== name;
+      document.querySelector(`.nav [data-tab="${s}"]`).classList.toggle('on', s === name);
+    });
+    try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
+    refreshExtra();
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab],[data-go]');
+    if (b) showTab(b.dataset.tab || b.dataset.go);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshExtra(); });
+
+  // ---------- 備份 ----------
+  $('exportBtn').addEventListener('click', () => {
+    const data = { app: 'buffett-525', version: 1, exportedAt: new Date().toISOString(), goals, plan };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `525聚焦備份-${dkey()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast('💾 備份檔已下載。換手機或清除瀏覽器前，用「匯入備份」就能還原。', 'success');
+  });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || data.app !== 'buffett-525' || !Array.isArray(data.goals)) throw new Error('bad');
+        if (!confirm('匯入備份會取代目前所有的目標、計畫和打卡紀錄，確定嗎？')) return;
+        goals = data.goals.filter(g => g && typeof g.text === 'string' && ['day', 'night', 'done'].includes(g.zone))
+          .map(g => ({ id: String(g.id), text: g.text.slice(0, 200), zone: g.zone }));
+        plan = Object.assign({ budget: 240, sound: true, dreams: {}, log: {}, poured: {} }, data.plan || {});
+        savePlan(); commit();
+        toast('📂 備份已匯入。', 'success');
+      } catch (err) {
+        toast('這個檔案不是 5/25 聚焦儀表板的備份，無法匯入。', 'danger');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function initExtra() {
+    let t = null;
+    try { t = localStorage.getItem(TAB_KEY); } catch (e) {}
+    if (!SCREENS.includes(t)) t = activeDreams().length ? 'today' : 'filter';
+    showTab(t);
+  }
+
   render();
+  initExtra();
 })();
 </script>
 </body>
