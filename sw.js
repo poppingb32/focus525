@@ -1,7 +1,7 @@
 // Focus 5/25 Service Worker：讓 App 在沒有網路時也能開啟。
 // 更新網站內容時，把 VERSION 改一個數字，手機就會換上新版快取。
-const VERSION = 'focus525-v2';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const VERSION = 'focus525-v4';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './sfx-swipe.mp3', './sfx-pour.mp3'];
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', event => {

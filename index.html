@@ -100,6 +100,14 @@
   .btn-ghost:hover{background:#ece3d1}
   .btn-danger-ghost{background:transparent;color:#a8a29e}
   .btn-danger-ghost:hover{color:#dc2626}
+  .privacy{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:#ecfdf5;color:#166534;font-size:13px;line-height:1.6;text-align:center}
+  .danger-zone{margin:28px auto 0;text-align:center}
+  .hold-clear{position:relative;overflow:hidden;border:1px dashed #d6cfc2;background:transparent;color:#a8a29e;border-radius:999px;padding:8px 16px;font:inherit;font-size:12.5px;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .hold-clear i{position:absolute;inset:0;width:0;background:#fee2e2}
+  .hold-clear span{position:relative}
+  .hold-clear.holding{color:#dc2626;border-color:#fca5a5}
+  .hold-clear.holding i{width:100%;transition:width 2s linear}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .meter{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
   .meter{justify-content:space-between;flex-wrap:wrap}
@@ -331,6 +339,33 @@
   .pl-add button{flex:none;border:0;background:var(--ink);color:#fff;border-radius:10px;width:42px;font-size:20px}
   .pl-task{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
   .pl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13px;color:var(--muted)}
+  /* 拆解：橫向方塊，往右滑進下一層 */
+  .steps{display:flex;gap:4px;align-items:center;margin:8px 0 4px;font-size:13px;flex-wrap:wrap}
+  .steps button{border:0;background:#f1ece2;color:var(--muted);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:700}
+  .steps button.on{background:var(--c);color:#fff}
+  .steps em{color:#c8bfae;font-style:normal}
+  .swipe-hint{font-size:12px;color:var(--muted);margin:0 0 6px}
+  .lane{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    margin:0 -12px;padding:4px 12px 12px;scroll-padding:0 12px;align-items:flex-start;scrollbar-width:thin}
+  .col{flex:0 0 86%;scroll-snap-align:start;background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .col > .pl-lv{margin-top:0}
+  .col-next{margin-top:10px;width:100%;border:0;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-size:14px;font-weight:700}
+  .blk{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px;margin-bottom:8px}
+  .blk.sel{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+  .blk-top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .blk-top .grow{flex:1}
+  .blk-go{border:0;background:var(--c);color:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700}
+  .tg{border:1.5px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px}
+  .tg-head{display:flex;align-items:flex-start;gap:2px;padding:6px 4px 6px 2px}
+  .tg-arrow{flex:none;width:34px;height:40px;border:0;background:transparent;color:var(--muted);font-size:14px;border-radius:8px;transition:transform .2s}
+  .tg-arrow:hover{background:#f1ece2}
+  .tg.open .tg-arrow{transform:rotate(90deg)}
+  .tg-count{display:block;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--muted);margin:3px 2px 0;text-align:left}
+  .tg-main{flex:1;min-width:0}
+  .tg-body{display:none;padding:0 8px 10px 36px}
+  @media (max-width:520px){ .tg-body{padding:0 6px 8px 8px} .col{padding:10px 8px} }
+  .tg.open .tg-body{display:block}
+  @media (min-width:900px){ .col{flex:1 0 300px} }
   .pl-min{width:66px;font:inherit;padding:5px 6px;border:1.5px solid var(--line);border-radius:8px;text-align:center}
   .days{display:flex;gap:4px;flex-wrap:wrap}
   .days button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:13px;color:var(--muted);padding:0}
@@ -412,8 +447,8 @@
       <button class="btn btn-ghost" id="imgBtn" type="button">🖼️ 匯出宣言圖片</button>
       <button class="btn btn-ghost" id="exportBtn" type="button">💾 匯出備份</button>
       <button class="btn btn-ghost" id="importBtn" type="button">📂 匯入備份</button>
-      <button class="btn btn-danger-ghost" id="clearBtn" type="button">清空全部</button>
     </div>
+    <p class="privacy">🔒 本頁面不會儲存您的資料，請放心。<br>所有內容只存在你自己的手機／電腦裡，不會上傳到任何伺服器。</p>
   </section>
 
   <main class="zones">
@@ -444,6 +479,9 @@
   </main>
 
   <p class="tip">💡 可拖曳卡片調整順位，或在兩區之間移動。資料自動儲存在你的瀏覽器中，換手機前記得「匯出備份」。</p>
+  <div class="danger-zone">
+    <button class="hold-clear" id="clearBtn" type="button"><i></i><span>🗑 按住 2 秒清空全部目標</span></button>
+  </div>
 </section>
 
 <section class="screen narrow" id="scr-home" hidden>
@@ -830,13 +868,29 @@
   }
 
   // ---------- Toolbar ----------
-  $('clearBtn').addEventListener('click', () => {
-    if (!goals.length) return;
-    if (!confirm('確定要清空所有目標嗎？此動作無法復原。')) return;
-    goals = [];
-    commit();
-    toast('已清空。重新寫下你的 25 件事吧。', 'info');
-  });
+  // 清空要「按住 2 秒」＋再確認一次，避免手指誤觸
+  (() => {
+    const btn = $('clearBtn');
+    let timer = null, fired = false;
+    const stop = () => { clearTimeout(timer); timer = null; btn.classList.remove('holding'); };
+    btn.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      fired = false;
+      btn.classList.add('holding');
+      timer = setTimeout(() => {
+        fired = true; stop();
+        try { if (navigator.vibrate) navigator.vibrate(40); } catch (err) {}
+        if (!goals.length) { toast('目前沒有目標可以清空。', 'info'); return; }
+        if (!confirm('確定要清空所有目標嗎？此動作無法復原。\n（建議先按「💾 匯出備份」）')) return;
+        goals = [];
+        commit();
+        toast('已清空。重新寫下你的 25 件事吧。', 'info');
+      }, 2000);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, stop));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    btn.addEventListener('click', () => { if (!fired) toast('為了避免誤觸，請「按住 2 秒」才會清空。', 'info'); });
+  })();
 
   function today() {
     const d = new Date();
@@ -1083,10 +1137,24 @@
     return `<svg class="cup" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="rgba(125,170,220,.13)"/><g clip-path="url(#${id})">${water}</g>${mk}<path d="${path}" fill="none" stroke="#57534e" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
   }
 
-  // ---------- 音效（即時合成水聲，不需音檔）＋ 震動 ----------
+  // ---------- 音效：往右滑 = 唰（sfx-swipe.mp3）、倒入夢想杯 = 倒水（sfx-pour.mp3）＋ 震動 ----------
+  const SFX = {};
+  ['swipe', 'pour'].forEach(k => {
+    try { const a = new Audio(`./sfx-${k}.mp3`); a.preload = 'auto'; SFX[k] = a; } catch (e) {}
+  });
   function playPour(big) {
     try { if (navigator.vibrate) navigator.vibrate(big ? [30, 50, 30] : 25); } catch (e) {}
     if (!plan.sound) return;
+    const a = SFX[big ? 'pour' : 'swipe'];
+    if (!a) { synthPour(big); return; }
+    try {
+      a.currentTime = 0;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => synthPour(big)); // 音檔播不了（例如還沒下載）就改用合成水聲
+    } catch (e) { synthPour(big); }
+  }
+  // 備用：即時合成的水聲（音檔無法播放時使用）
+  function synthPour(big) {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
@@ -1315,25 +1383,67 @@
         <div class="days">${WD.map(d => `<button type="button" class="${t.days.includes(d) ? 'on' : ''}" data-day="${d}" data-id="${t.id}" aria-label="星期${WD_NAME[d]}">${WD_NAME[d]}</button>`).join('')}</div></div></div>`;
   }
 
+  // 拆解畫面：年度 › 本月 › 本週（可收合，裡面放每日任務），三欄橫向方塊，往右滑進下一層
+  const plSel = {};                    // 每個夢想目前選中的本月目標
+  const OPEN_KEY = 'buffett-525-open'; // 哪些本週目標是展開的
+  let openW = new Set();
+  try { openW = new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch (e) {}
+  const saveOpen = () => { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...openW])); } catch (e) {} };
+  const delBtn = (kind, id) => `<button type="button" class="pl-del" data-del="${kind}" data-id="${id}" aria-label="刪除">×</button>`;
+
   function dreamTree(g, p) {
+    if (!p.months.some(q => q.id === plSel[g.id])) plSel[g.id] = p.months[0] ? p.months[0].id : '';
+    const selM = p.months.find(q => q.id === plSel[g.id]);
     let h = `<div class="x-card pl-dream" style="--c:${p.color}"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>`;
-    h += `<p class="pl-lv">🎯 年度目標（要有數字＋年底期限）</p>` + field('year', g.id, p.year, 'year', '例：2027 年底前累積 1 萬名追蹤者');
-    h += `<p class="pl-lv">📅 ${monthLabel()} 本月目標（最多 3 個，要有數字）</p>`;
+    h += `<div class="steps" data-gid="${g.id}"><button type="button" class="on" data-col="0">🎯 年度</button><em>›</em><button type="button" data-col="1">📅 本月</button><em>›</em><button type="button" data-col="2">🗓 本週＋每日</button></div>`;
+    h += `<p class="swipe-hint">👉 往右滑進入下一層</p><div class="lane" data-gid="${g.id}">`;
+
+    // ① 年度
+    h += `<section class="col"><p class="pl-lv">🎯 年度目標（要有數字＋年底期限）</p>${field('year', g.id, p.year, 'year', '例：2027 年底前累積 1 萬名追蹤者')}
+      <button type="button" class="col-next" data-col="1">下一層：本月目標 ›</button></section>`;
+
+    // ② 本月（方塊，點一下選取）
+    h += `<section class="col"><p class="pl-lv">📅 ${monthLabel()} 本月目標（最多 3 個）</p>`;
     p.months.forEach(q => {
-      const weeks = p.weeks.filter(w => w.mid === q.id);
-      h += `<div class="pl-node"><div class="pl-row">${field('m', q.id, q.text, 'm', '本月目標')}<button type="button" class="pl-del" data-del="m" data-id="${q.id}" aria-label="刪除">×</button></div><div class="pl-kids"><p class="pl-lv">🗓 本週目標</p>`;
-      weeks.forEach(w => {
-        const tasks = p.tasks.filter(t => t.wid === w.id);
-        h += `<div class="pl-node"><div class="pl-row">${field('w', w.id, w.text, 'w', '本週目標')}<button type="button" class="pl-del" data-del="w" data-id="${w.id}" aria-label="刪除">×</button></div><div class="pl-kids"><p class="pl-lv">✅ 每日任務（填分鐘數、勾選星期）</p>`;
-        tasks.forEach(t => { h += taskEditor(t); });
-        if (tasks.length < MAX_CHILD) h += addRow('t', g.id, w.id, '新增每日任務，例：剪輯 1 支短影音');
-        h += `</div></div>`;
-      });
-      if (weeks.length < MAX_CHILD) h += addRow('w', g.id, q.id, '新增本週目標，例：本週發布 3 支短影音');
-      h += `</div></div>`;
+      const n = p.weeks.filter(w => w.mid === q.id).length;
+      h += `<div class="blk${q.id === plSel[g.id] ? ' sel' : ''}" data-selm="${q.id}" data-gid="${g.id}">
+        <div class="blk-top"><span class="grow">${n ? `${n} 個本週目標` : '還沒拆本週'}</span><button type="button" class="blk-go" data-gom="${q.id}" data-gid="${g.id}">拆本週 ›</button></div>
+        <div class="pl-row">${field('m', q.id, q.text, 'm', '本月目標')}${delBtn('m', q.id)}</div></div>`;
     });
     if (p.months.length < MAX_CHILD) h += addRow('m', g.id, '', '新增本月目標，例：本月發布 12 支短影音');
-    return h + `</div>`;
+    h += `</section>`;
+
+    // ③ 本週（Notion 式收合，展開看每日任務）
+    h += `<section class="col"><p class="pl-lv">🗓 本週目標${selM ? `・${esc(selM.text)}` : ''}</p>`;
+    if (!selM) {
+      h += `<p class="x-muted">先在「本月」新增一個本月目標，再回來拆本週。</p>`;
+    } else {
+      const weeks = p.weeks.filter(w => w.mid === selM.id);
+      weeks.forEach(w => {
+        const tasks = p.tasks.filter(t => t.wid === w.id), open = openW.has(w.id);
+        const wk = tasks.reduce((a, t) => a + (+t.min || 0) * t.days.length, 0);
+        h += `<div class="tg${open ? ' open' : ''}" data-tg="${w.id}">
+          <div class="tg-head"><button type="button" class="tg-arrow" data-toggle="${w.id}" aria-expanded="${open}" aria-label="展開或收合每日任務">▶</button>
+            <div class="tg-main">${field('w', w.id, w.text, 'w', '本週目標')}<button type="button" class="tg-count" data-toggle="${w.id}">${tasks.length ? `${tasks.length} 個每日任務 · 每週 ${hrs(wk)} 小時` : '還沒有每日任務，點開新增'}</button></div>
+            ${delBtn('w', w.id)}</div>
+          <div class="tg-body"><p class="pl-lv">✅ 每日任務（填分鐘數、勾選星期）</p>${tasks.map(taskEditor).join('')}${tasks.length < MAX_CHILD ? addRow('t', g.id, w.id, '新增每日任務，例：剪輯 1 支短影音') : ''}</div></div>`;
+      });
+      if (weeks.length < MAX_CHILD) h += addRow('w', g.id, selM.id, '新增本週目標，例：本週發布 3 支短影音');
+    }
+    return h + `</section></div></div>`;
+  }
+
+  function scrollLane(gid, col, smooth = true) {
+    const lane = $('planBody').querySelector(`.lane[data-gid="${gid}"]`);
+    const c = lane && lane.children[col];
+    if (c) lane.scrollTo({ left: c.offsetLeft - 12, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  function syncSteps(lane) {
+    const cols = [...lane.children];
+    let idx = 0, best = Infinity;
+    cols.forEach((c, i) => { const d = Math.abs(c.offsetLeft - 12 - lane.scrollLeft); if (d < best) { best = d; idx = i; } });
+    const st = $('planBody').querySelector(`.steps[data-gid="${lane.dataset.gid}"]`);
+    if (st) st.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.col === idx));
   }
 
   function budgetPanel() {
@@ -1363,7 +1473,10 @@
       : `<p class="x-muted" style="margin-top:8px">白天區還沒有目標。<button class="btn btn-ghost" type="button" data-go="filter">去篩選</button></p>`;
     h += `</div>`;
     activeDreams().forEach(({ g, p }) => { h += dreamTree(g, p); });
-    $('planBody').innerHTML = h;
+    const body = $('planBody'), keep = {};
+    body.querySelectorAll('.lane').forEach(l => { keep[l.dataset.gid] = l.scrollLeft; });
+    body.innerHTML = h;
+    body.querySelectorAll('.lane').forEach(l => { if (keep[l.dataset.gid]) l.scrollLeft = keep[l.dataset.gid]; syncSteps(l); });
   }
 
   function findNode(kind, id) {
@@ -1395,8 +1508,7 @@
     if (!text) { inp.focus(); return; }
     const full = () => toast('每一層最多 3 個——減法也適用在這裡。', 'info');
     if (kind === 'm') { if (p.months.length >= MAX_CHILD) return full(); p.months.push({ id: uid(), text }); }
-    if (kind === 'w') { if (p.weeks.filter(w => w.mid === parent).length >= MAX_CHILD) return full(); p.weeks.push({ id: uid(), text, mid: parent }); }
-    if (kind === 't') { if (p.tasks.filter(t => t.wid === parent).length >= MAX_CHILD) return full(); p.tasks.push({ id: uid(), text, min: 30, days: [1, 2, 3, 4, 5], wid: parent }); }
+    if (kind === 'w') { if (p.weeks.filter(w => w.mid === parent).length >= MAX_CHILD) return full(); const id = uid(); p.weeks.push({ id, text, mid: parent }); openW.add(id); saveOpen(); }    if (kind === 't') { if (p.tasks.filter(t => t.wid === parent).length >= MAX_CHILD) return full(); p.tasks.push({ id: uid(), text, min: 30, days: [1, 2, 3, 4, 5], wid: parent }); }
     savePlan(); renderPlan();
     const again = $('planBody').querySelector(`.pl-new[data-add="${kind}"][data-gid="${gid}"][data-parent="${parent}"]`);
     if (again) again.focus();
@@ -1423,9 +1535,25 @@
   }
 
   const pb = $('planBody');
+  pb.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('lane')) syncSteps(e.target); }, true);
   pb.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b) {
+      // 點本月方塊的空白處 = 選取它（不搶輸入框的點擊）
+      const blk = e.target.closest('.blk[data-selm]');
+      if (blk && !e.target.closest('input') && plSel[blk.dataset.gid] !== blk.dataset.selm) { plSel[blk.dataset.gid] = blk.dataset.selm; renderPlan(); }
+      return;
+    }
+    if (b.dataset.col) { const gid = (b.closest('.steps') || b.closest('.lane')).dataset.gid; scrollLane(gid, +b.dataset.col); return; }
+    if (b.dataset.gom) { plSel[b.dataset.gid] = b.dataset.gom; renderPlan(); scrollLane(b.dataset.gid, 2); return; }
+    if (b.dataset.toggle) {
+      const id = b.dataset.toggle, box = pb.querySelector(`.tg[data-tg="${id}"]`);
+      const open = !openW.has(id);
+      open ? openW.add(id) : openW.delete(id);
+      saveOpen();
+      if (box) { box.classList.toggle('open', open); box.querySelector('.tg-arrow').setAttribute('aria-expanded', open); }
+      return;
+    }
     if (b.dataset.dream) toggleDream(b.dataset.dream);
     else if (b.dataset.del) delItem(b.dataset.del, b.dataset.id);
     else if ('addbtn' in b.dataset) addItem(b.previousElementSibling);
