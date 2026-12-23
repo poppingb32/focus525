@@ -397,6 +397,34 @@
     .pl-del{width:28px}
   }
 
+  /* 對焦／階段性調整 */
+  .sheet{position:fixed;inset:0;z-index:45;overflow-y:auto;overscroll-behavior:contain;background:#fbf6ea;
+    padding:calc(28px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+  .sheet[hidden]{display:none}
+  body.sheet-open{overflow:hidden}
+  .sheet-in{max-width:560px;margin:0 auto}
+  .sheet h2{font:900 26px/1.35 var(--serif);margin:0 0 8px;outline:none}
+  .sheet-lead{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.7}
+  .sheet label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+  .sheet textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.6;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical;outline:none}
+  .sheet textarea:focus{border-color:var(--sun)}
+  .sheet .btn{width:100%;justify-content:center;font-size:16px;padding:14px;margin-top:10px}
+  .fc-dream{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .fc-dream h3{margin:0 0 10px;font:900 17px/1.45 var(--serif);display:flex;gap:8px;align-items:center;word-break:break-word}
+  .fc-old{margin:0 0 14px;font:500 17px/1.7 var(--serif);word-break:break-word}
+  .fc-old small{display:block;font:400 13px/1.6 var(--sans);color:var(--muted)}
+  .adj-bar{background:#fef3c7;color:#78350f;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px;line-height:1.6;word-break:break-word}
+  .adj-bar b{display:block}
+  .adj-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .adj-btns .btn{flex:1 1 auto;justify-content:center}
+  .hist{margin-top:12px;font-size:14px}
+  .hist summary{cursor:pointer;font-weight:700;color:var(--muted);padding:6px 0}
+  .hist-item{border-top:1px solid var(--line);padding:10px 0;line-height:1.65;word-break:break-word}
+  .hist-item p{margin:0}
+  .hist-item ul{margin:4px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px}
+  .xlsx-btn{width:100%;justify-content:center;margin-top:14px;padding:13px}
+  .bd-why{font:500 15px/1.6 var(--serif) !important;margin:4px 0 !important;word-break:break-word}
+
   @media (max-width:900px){
     .hero{grid-template-columns:1fr}
     .zones{grid-template-columns:1fr}
@@ -502,6 +530,7 @@
 <section class="screen narrow" id="scr-home" hidden>
   <div class="x-head"><h2>💧 夢想水杯</h2><p>每一次打卡，都是在幫夢想的水杯注水。</p></div>
   <div id="homeBody"></div>
+  <button class="btn btn-ghost xlsx-btn" id="xlsxBtn" type="button">📊 匯出完成紀錄（Excel）</button>
 </section>
 
 <section class="screen narrow" id="scr-today" hidden style="position:relative">
@@ -523,6 +552,7 @@
 </nav>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
@@ -1125,7 +1155,7 @@
 
   // 各層 SMART：年度看 S/M/T、月與週看 S/M（期限已隱含）、每日任務看 S
   function levelWarn(text, level) {
-    if (!text || !text.trim()) return '';
+    if (level === 'why' || !text || !text.trim()) return '';
     const res = smartCheck(text);
     const need = level === 'year' ? ['S', 'M', 'T'] : level === 'task' ? ['S'] : ['S', 'M'];
     const miss = res.missing.filter(k => need.includes(k));
@@ -1268,6 +1298,7 @@
       <div>${cupSvg([{ c: p.color, f }], 150, 200, [0.25, 0.5, 0.75], riseOf(g.id, cap, 190))}</div>
       <div class="bd-info">
         <h3>${esc(g.text)}</h3>
+        ${p.why ? `<p class="bd-why">初衷：${esc(p.why)}</p>` : ''}
         <p class="bd-big">${pct}%</p>
         <p>${cap ? `已注入 <b>${hrs(w)}</b> 小時 ／ 年度 ${hrs(cap)} 小時` : '還沒安排每日任務，先到「拆解」設定。'}</p>
         <p class="bd-note">滿杯 = 照目前的每週計畫持續做滿一年；刻度 = 每 3 個月。</p>
@@ -1364,7 +1395,7 @@
 
   function setStatus(x, s, row) {
     const k = dkey();
-    (plan.log[k] = plan.log[k] || {})[x.t.id] = { s, m: +x.t.min || 0, g: x.g.id, t: Date.now() };
+    (plan.log[k] = plan.log[k] || {})[x.t.id] = { s, m: +x.t.min || 0, g: x.g.id, t: Date.now(), ...logNames(x.g.id, x.t.id) };
     savePlan();
     if (s === 'done') { playPour(false); dropAnim(row, x.p.color); }
     setTimeout(() => {
@@ -1449,6 +1480,8 @@
     if (!p.months.some(q => q.id === plSel[g.id])) plSel[g.id] = p.months[0] ? p.months[0].id : '';
     const selM = p.months.find(q => q.id === plSel[g.id]);
     let h = `<div class="x-card pl-dream" style="--c:${p.color}"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>`;
+    if (p.adj) h += `<div class="adj-bar"><b>🧭 調整中：${esc(p.adj.reason)}</b>直接改下面的目標，改字、刪除、新增都可以。改好後按最下面的「完成調整」。</div>`;
+    h += `<p class="pl-lv">❤️ 初衷：為什麼想做這件事？</p>${field('why', g.id, p.why, 'why', '例：想讓更多人不再被理財課騙')}`;
     h += `<div class="steps" data-gid="${g.id}"><button type="button" class="on" data-col="0">🎯 年度</button><em>›</em><button type="button" data-col="1">📅 本月</button><em>›</em><button type="button" data-col="2">🗓 本週＋每日</button></div>`;
     h += `<p class="swipe-hint">👉 往右滑進入下一層</p><div class="lane" data-gid="${g.id}">`;
 
@@ -1484,8 +1517,170 @@
       });
       if (weeks.length < MAX_CHILD) h += addRow('w', g.id, selM.id, '新增本週目標，例：本週發布 3 支短影音');
     }
-    return h + `</section></div></div>`;
+    h += `</section></div><div class="adj-btns">` + (p.adj
+      ? `<button type="button" class="btn btn-primary" data-adj="done" data-gid="${g.id}">完成調整</button><button type="button" class="btn btn-ghost" data-adj="cancel" data-gid="${g.id}">取消，改回原本的</button>`
+      : `<button type="button" class="btn btn-ghost" data-adj="open" data-gid="${g.id}">🧭 階段性調整</button>`) + `</div>`;
+    return h + historyHtml(p) + `</div>`;
   }
+
+  // ---------- 對焦（太久沒打卡）與階段性調整 ----------
+  const md = ts => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
+  const daysText = ds => ds.length === 7 ? '每天' : ds.length ? '週' + WD.filter(d => ds.includes(d)).map(d => WD_NAME[d]).join('') : '沒排星期';
+  const taskText = t => `${t.text}（${t.min} 分，${daysText(t.days)}）`;
+  const touchPlan = () => { plan.touched = dkey(); savePlan(); };
+
+  // 每個夢想都要有「這個階段從哪天開始」；舊資料用第一次打卡的時間補上
+  function ensureSince() {
+    let changed = false;
+    for (const [gid, p] of Object.entries(plan.dreams)) {
+      if (p.since) continue;
+      const ts = Object.values(plan.log).flatMap(day => Object.values(day)).filter(e => e.g === gid && e.t).map(e => e.t);
+      p.since = ts.length ? Math.min(...ts) : Date.now();
+      changed = true;
+    }
+    if (changed) savePlan();
+  }
+  function stageStats(gid, from) {
+    let min = 0, days = 0;
+    Object.values(plan.log).forEach(day => {
+      const es = Object.values(day).filter(e => e.s === 'done' && e.g === gid && e.t >= from);
+      if (es.length) days++;
+      es.forEach(e => { min += e.m; });
+    });
+    return { min, days };
+  }
+
+  // 沒動的天數：只算有排任務的日子，休息日不算偷懶
+  function idleInfo() {
+    let last = [plan.touched, plan.focusAt].filter(Boolean).sort().pop() || '';
+    Object.entries(plan.log).forEach(([d, day]) => { if (d > last && Object.keys(day).length) last = d; });
+    if (!last) last = dkey(new Date(Math.min(Date.now(), ...activeDreams().map(x => x.p.since || Date.now()))));
+    const [y, m, dd] = last.split('-').map(Number), d = new Date(y, m - 1, dd + 1), today = dkey();
+    let gap = 0, missed = 0;
+    while (dkey(d) < today && gap < 400) { gap++; if (tasksOn(d.getDay()).length) missed++; d.setDate(d.getDate() + 1); }
+    return { gap, missed };
+  }
+  // 漏掉 3 個該打卡的日子，或整整一週沒動，就跳出對焦
+  function maybeFocus() {
+    if (!$('sheet').hidden || plan.focusSnooze === dkey()) return;
+    const { gap, missed } = idleInfo();
+    if (missed >= 3 || (gap >= 7 && missed >= 1)) openFocus(gap);
+  }
+
+  function openSheet(html) {
+    const s = $('sheet');
+    s.innerHTML = `<div class="sheet-in">${html}</div>`;
+    s.hidden = false; s.scrollTop = 0;
+    document.body.classList.add('sheet-open');
+    document.querySelectorAll('.wrap,.nav').forEach(x => { x.inert = true; });
+    $('sheetTitle').focus();
+  }
+  function closeSheet() {
+    $('sheet').hidden = true; $('sheet').innerHTML = '';
+    document.body.classList.remove('sheet-open');
+    document.querySelectorAll('.wrap,.nav').forEach(x => { x.inert = false; });
+  }
+
+  function openFocus(gap) {
+    openSheet(`<h2 id="sheetTitle" tabindex="-1">先停一下，你的初衷是什麼？</h2>
+      <p class="sheet-lead">你有 ${gap} 天沒有打卡了。漏掉的不用補，先想清楚為什麼開始，再決定要繼續，還是換個做法。</p>
+      ${activeDreams().map(({ g, p }) => `<div class="fc-dream"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>
+        ${p.why ? `<p class="fc-old"><small>你之前寫的是</small>${esc(p.why)}</p>` : ''}
+        <label for="why-${g.id}">${p.why ? '現在還是這個原因嗎？不一樣就重寫' : '當初為什麼想做這件事？'}</label>
+        <textarea id="why-${g.id}" data-why="${g.id}" rows="2" maxlength="120" placeholder="${p.why ? '一樣的話可以留空' : '例：想讓更多人不再被理財課騙'}"></textarea>
+        <button type="button" class="btn btn-ghost" data-sh="adjust" data-gid="${g.id}">🧭 方向變了，我要調整</button></div>`).join('')}
+      <button type="button" class="btn btn-primary" data-sh="go">初衷沒變，回去做今天的任務</button>
+      <button type="button" class="btn btn-ghost" data-sh="snooze">明天再問我</button>`);
+  }
+  function saveWhys() {
+    $('sheet').querySelectorAll('[data-why]').forEach(t => {
+      const p = plan.dreams[t.dataset.why], v = t.value.trim().replace(/\s+/g, ' ');
+      if (!p || !v || v === p.why) return;
+      if (p.why) (p.history = p.history || []).push({ k: 'why', at: Date.now(), changes: [`${p.why} → ${v}`] });
+      p.why = v;
+    });
+  }
+
+  function openAdjust(gid) {
+    const g = goals.find(x => x.id === gid), p = plan.dreams[gid];
+    if (!g || !p) return;
+    if (p.adj) { closeSheet(); gotoDream(gid); return; }
+    const s = stageStats(gid, p.since);
+    openSheet(`<h2 id="sheetTitle" tabindex="-1">階段性調整</h2>
+      <p class="sheet-lead">${esc(g.text)}<br>這個階段從 ${md(p.since)} 開始，打卡 ${s.days} 天，累積 ${hrs(s.min)} 小時。調整之後，水杯裡的水和打卡紀錄都會留著。</p>
+      <label for="adjReason">你學到什麼，或發現什麼，所以想調整？</label>
+      <textarea id="adjReason" rows="3" maxlength="200" placeholder="例：上課後老師說，除了財商知識，也要多一點生活內容"></textarea>
+      <button type="button" class="btn btn-primary" data-sh="begin" data-gid="${gid}">開始調整目標</button>
+      <button type="button" class="btn btn-ghost" data-sh="close">先不調整</button>`);
+  }
+  function gotoDream(gid) {
+    showTab('plan');
+    scrollLane(gid, 1, false);
+    const lane = $('planBody').querySelector(`.lane[data-gid="${gid}"]`);
+    if (lane) lane.closest('.pl-dream').scrollIntoView({ block: 'start' });
+  }
+
+  function diffPlan(a, b) {
+    const out = [];
+    if ((a.why || '') !== (b.why || '')) out.push(`初衷：${a.why || '（空白）'} → ${b.why || '（空白）'}`);
+    if ((a.year || '') !== (b.year || '')) out.push(`年度：${a.year || '（空白）'} → ${b.year || '（空白）'}`);
+    [['months', '本月', x => x.text], ['weeks', '本週', x => x.text], ['tasks', '每日', taskText]].forEach(([k, name, txt]) => {
+      a[k].forEach(o => {
+        const n = b[k].find(x => x.id === o.id);
+        if (!n) out.push(`${name}停掉：${txt(o)}`);
+        else if (txt(o) !== txt(n)) out.push(`${name}修改：${txt(o)} → ${txt(n)}`);
+      });
+      b[k].filter(n => !a[k].some(o => o.id === n.id)).forEach(n => out.push(`${name}新增：${txt(n)}`));
+    });
+    return out;
+  }
+  function finishAdjust(gid) {
+    const p = plan.dreams[gid];
+    if (!p || !p.adj) return;
+    const now = Date.now(), changes = diffPlan(p.adj.snap, p);
+    (p.history = p.history || []).push(Object.assign({ k: 'stage', from: p.since, at: now, reason: p.adj.reason, changes }, stageStats(gid, p.since)));
+    p.since = now;
+    delete p.adj;
+    touchPlan(); refreshExtra();
+    toast(changes.length ? '🧭 調整完成，新的階段從今天開始。' : '🧭 看過一遍，目標維持不變。新的階段從今天開始。', 'success');
+  }
+  function cancelAdjust(gid) {
+    const p = plan.dreams[gid];
+    if (!p || !p.adj) return;
+    if (diffPlan(p.adj.snap, p).length && !confirm('取消調整？剛才改的內容會全部改回原本的樣子。')) return;
+    Object.assign(p, p.adj.snap);
+    delete p.adj;
+    touchPlan(); refreshExtra();
+  }
+
+  function historyHtml(p) {
+    const hs = p.history || [];
+    if (!hs.length) return '';
+    let n = 0;
+    const items = hs.map(x => {
+      const list = x.changes.length ? `<ul>${x.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '';
+      if (x.k === 'why') return `<div class="hist-item"><p><b>${md(x.at)} 重新對焦，改寫初衷</b></p>${list}</div>`;
+      n++;
+      return `<div class="hist-item"><p><b>第 ${n} 階段　${md(x.from)}～${md(x.at)}</b></p><p>打卡 ${x.days} 天，累積 ${hrs(x.min)} 小時</p><p>調整原因：${esc(x.reason)}</p>${list || '<p>目標維持不變</p>'}</div>`;
+    });
+    return `<details class="hist"><summary>調整紀錄（${hs.length}）</summary>${items.reverse().join('')}</details>`;
+  }
+
+  $('sheet').addEventListener('click', e => {
+    const b = e.target.closest('[data-sh]');
+    if (!b) return;
+    const act = b.dataset.sh, gid = b.dataset.gid;
+    if (act === 'close') closeSheet();
+    else if (act === 'snooze') { saveWhys(); plan.focusSnooze = dkey(); savePlan(); closeSheet(); refreshExtra(); }
+    else if (act === 'go') { saveWhys(); plan.focusAt = dkey(); savePlan(); closeSheet(); showTab('today'); }
+    else if (act === 'adjust') { saveWhys(); plan.focusAt = dkey(); savePlan(); openAdjust(gid); }
+    else if (act === 'begin') {
+      const ta = $('adjReason'), reason = ta.value.trim().replace(/\s+/g, ' '), p = plan.dreams[gid];
+      if (!reason) { toast('先用一句話寫下原因，以後回頭看才知道為什麼改。', 'info'); ta.focus(); return; }
+      p.adj = { reason, snap: JSON.parse(JSON.stringify({ why: p.why || '', year: p.year || '', months: p.months, weeks: p.weeks, tasks: p.tasks })) };
+      touchPlan(); closeSheet(); gotoDream(gid);
+    }
+  });
 
   function scrollLane(gid, col, smooth = true) {
     const lane = $('planBody').querySelector(`.lane[data-gid="${gid}"]`);
@@ -1545,14 +1740,14 @@
   function toggleDream(id) {
     if (plan.dreams[id]) {
       const p = plan.dreams[id];
-      if ((p.year || p.months.length) && !confirm('停止拆解這個夢想？已規劃的年、月、週、日目標會被刪除（過去的打卡紀錄會保留）。')) return;
+      if ((p.year || p.why || p.months.length || p.history) && !confirm('停止拆解這個夢想？初衷、已規劃的年、月、週、日目標和調整紀錄會被刪除（過去的打卡紀錄會保留）。')) return;
       delete plan.dreams[id];
     } else {
       if (activeDreams().length >= MAX_DREAMS) { toast(`一次最多拆解 ${MAX_DREAMS} 個夢想——先把最重要的做深，再擴張。`, 'info'); return; }
       const used = Object.values(plan.dreams).map(p => p.color);
-      plan.dreams[id] = { color: COLORS.find(c => !used.includes(c)) || COLORS[0], year: '', months: [], weeks: [], tasks: [] };
+      plan.dreams[id] = { color: COLORS.find(c => !used.includes(c)) || COLORS[0], why: '', year: '', months: [], weeks: [], tasks: [], since: Date.now() };
     }
-    savePlan(); refreshExtra();
+    touchPlan(); refreshExtra();
   }
 
   function addItem(inp) {
@@ -1562,8 +1757,9 @@
     if (!text) { inp.focus(); return; }
     const full = () => toast('每一層最多 3 個——減法也適用在這裡。', 'info');
     if (kind === 'm') { if (p.months.length >= MAX_CHILD) return full(); p.months.push({ id: uid(), text }); }
-    if (kind === 'w') { if (p.weeks.filter(w => w.mid === parent).length >= MAX_CHILD) return full(); const id = uid(); p.weeks.push({ id, text, mid: parent }); openW.add(id); saveOpen(); }    if (kind === 't') { if (p.tasks.filter(t => t.wid === parent).length >= MAX_CHILD) return full(); p.tasks.push({ id: uid(), text, min: 30, days: [1, 2, 3, 4, 5], wid: parent }); }
-    savePlan(); renderPlan();
+    if (kind === 'w') { if (p.weeks.filter(w => w.mid === parent).length >= MAX_CHILD) return full(); const id = uid(); p.weeks.push({ id, text, mid: parent }); openW.add(id); saveOpen(); }
+    if (kind === 't') { if (p.tasks.filter(t => t.wid === parent).length >= MAX_CHILD) return full(); p.tasks.push({ id: uid(), text, min: 30, days: [1, 2, 3, 4, 5], wid: parent }); }
+    touchPlan(); renderPlan();
     const again = $('planBody').querySelector(`.pl-new[data-add="${kind}"][data-gid="${gid}"][data-parent="${parent}"]`);
     if (again) again.focus();
   }
@@ -1585,7 +1781,7 @@
         p.tasks = p.tasks.filter(t => t.id !== id);
       }
     }
-    savePlan(); renderPlan();
+    touchPlan(); renderPlan();
   }
 
   const pb = $('planBody');
@@ -1598,6 +1794,7 @@
       if (blk && !e.target.closest('input') && plSel[blk.dataset.gid] !== blk.dataset.selm) { plSel[blk.dataset.gid] = blk.dataset.selm; renderPlan(); }
       return;
     }
+    if (b.dataset.adj) { ({ open: openAdjust, done: finishAdjust, cancel: cancelAdjust })[b.dataset.adj](b.dataset.gid); return; }
     if (b.dataset.col) { const gid = (b.closest('.steps') || b.closest('.lane')).dataset.gid; scrollLane(gid, +b.dataset.col); return; }
     if (b.dataset.gom) { plSel[b.dataset.gid] = b.dataset.gom; renderPlan(); scrollLane(b.dataset.gid, 2); return; }
     if (b.dataset.toggle) {
@@ -1615,7 +1812,7 @@
       const n = findNode('t', b.dataset.id), d = +b.dataset.day;
       if (!n) return;
       n.days = n.days.includes(d) ? n.days.filter(x => x !== d) : n.days.concat(d);
-      savePlan(); renderPlan();
+      touchPlan(); renderPlan();
     }
   });
   pb.addEventListener('input', e => {
@@ -1625,13 +1822,18 @@
   pb.addEventListener('change', e => {
     const i = e.target;
     if (i.classList.contains('pl-in')) {
-      if (i.dataset.kind === 'year') { if (plan.dreams[i.dataset.id]) plan.dreams[i.dataset.id].year = i.value.trim(); }
+      if (i.dataset.kind === 'year' || i.dataset.kind === 'why') { if (plan.dreams[i.dataset.id]) plan.dreams[i.dataset.id][i.dataset.kind] = i.value.trim(); }
       else { const n = findNode(i.dataset.kind, i.dataset.id); if (n) n.text = i.value.trim(); }
-      savePlan();
+      touchPlan();
     } else if (i.classList.contains('pl-min')) {
       const n = findNode('t', i.dataset.id);
       if (n) n.min = Math.min(600, Math.max(5, Math.round(+i.value || 30)));
-      savePlan(); renderPlan();
+      touchPlan();
+      // 只更新數字，不重畫整頁，才不會吃掉緊接著按的按鈕
+      if (n) i.value = n.min;
+      pb.firstElementChild.outerHTML = budgetPanel();
+      const box = i.closest('.tg'), ts = Object.values(plan.dreams).flatMap(p => p.tasks).filter(t => t.wid === box.dataset.tg);
+      box.querySelector('.tg-count').textContent = `${ts.length} 個每日任務 · 每週 ${hrs(ts.reduce((a, t) => a + t.min * t.days.length, 0))} 小時`;
     } else if (i.id === 'budgetIn') {
       plan.budget = Math.min(960, Math.max(30, Math.round((parseFloat(i.value) || 4) * 60)));
       savePlan(); renderPlan();
@@ -1649,6 +1851,7 @@
     let changed = false;
     Object.keys(plan.dreams).forEach(id => { if (!goals.some(g => g.id === id)) { delete plan.dreams[id]; changed = true; } });
     if (changed) savePlan();
+    ensureSince(); fillLogNames();
     renderHome(); renderToday(); renderPlan();
   }
   function showTab(name) {
@@ -1665,7 +1868,100 @@
     const b = e.target.closest('[data-tab],[data-go]');
     if (b) showTab(b.dataset.tab || b.dataset.go);
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshExtra(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshExtra(); maybeFocus(); } });
+
+  // ---------- 匯出完成紀錄（Excel） ----------
+  // 打卡時把當時的名稱一起存下來，之後任務改名或刪除，紀錄還是看得懂
+  function logNames(gid, tid) {
+    const p = plan.dreams[gid], g = goals.find(x => x.id === gid), out = {};
+    if (g) out.gn = g.text;
+    for (const src of p ? [p, p.adj && p.adj.snap] : []) {
+      const t = src && src.tasks.find(x => x.id === tid);
+      if (!t) continue;
+      out.n = t.text;
+      const w = src.weeks.find(x => x.id === t.wid);
+      if (w) out.wn = w.text;
+      break;
+    }
+    return out;
+  }
+  function fillLogNames() {
+    let changed = false;
+    Object.values(plan.log).forEach(day => Object.entries(day).forEach(([tid, e]) => {
+      if (e.n && e.gn) return;
+      const add = logNames(e.g, tid);
+      if ((add.n && !e.n) || (add.gn && !e.gn)) { Object.assign(e, Object.assign(add, e)); changed = true; }
+    }));
+    if (changed) savePlan();
+  }
+
+  // 不靠外部套件，直接組出 .xlsx（一個不壓縮的 zip，裡面是 XML），離線也能匯出
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], dir = [];
+    const crcOf = u => { let c = -1; for (const b of u) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return (c ^ -1) >>> 0; };
+    const rec = (len, fill) => { const v = new DataView(new ArrayBuffer(len)); fill(v); return new Uint8Array(v.buffer); };
+    let off = 0, dirLen = 0;
+    files.forEach(([name, text]) => {
+      const nm = enc.encode(name), data = enc.encode(text), crc = crcOf(data);
+      const common = (v, o) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x0800, true); v.setUint16(o + 8, 0x21, true); v.setUint32(o + 10, crc, true); v.setUint32(o + 14, data.length, true); v.setUint32(o + 18, data.length, true); v.setUint16(o + 22, nm.length, true); };
+      parts.push(rec(30, v => { v.setUint32(0, 0x04034b50, true); common(v, 4); }), nm, data);
+      dir.push(rec(46, v => { v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); common(v, 6); v.setUint32(42, off, true); }), nm);
+      off += 30 + nm.length + data.length; dirLen += 46 + nm.length;
+    });
+    const end = rec(22, v => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, dirLen, true); v.setUint32(16, off, true); });
+    return new Blob([...parts, ...dir, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  // sheets: [{ name, cols: [[標題, 欄寬, 樣式]], rows }]；樣式 0 一般、1 標題、2 日期、3 時間
+  function makeXlsx(sheets) {
+    const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    const OD = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PK = 'http://schemas.openxmlformats.org/package/2006';
+    const CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    const cell = (v, r, c, st) => { const ref = String.fromCharCode(65 + c) + r; return typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''))}</t></is></c>`; };
+    const sheet = ({ cols, rows }) => `${X}<worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c[1]}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${cols.map((c, i) => cell(c[0], 1, i, 1)).join('')}</row>${rows.map((r, j) => `<row r="${j + 2}">${r.map((v, i) => cell(v, j + 2, i, cols[i][2] || 0)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${String.fromCharCode(64 + cols.length)}${rows.length + 1}"/></worksheet>`;
+    return zipStore([
+      ['[Content_Types].xml', `${X}<Types xmlns="${PK}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}</Types>`],
+      ['_rels/.rels', `${X}<Relationships xmlns="${PK}/relationships"><Relationship Id="rId1" Type="${OD}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `${X}<workbook xmlns="${NS}" xmlns:r="${OD}"><sheets>${sheets.map((s, i) => `<sheet name="${s.name}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${PK}/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${OD}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${OD}/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', `${X}<styleSheet xmlns="${NS}"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy/mm/dd"/><numFmt numFmtId="165" formatCode="hh:mm"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`],
+      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet(s)])
+    ]);
+  }
+
+  function doneRecords() {
+    const out = [];
+    Object.entries(plan.log).forEach(([d, day]) => Object.values(day).forEach(e => { if (e.s === 'done') out.push(Object.assign({ d }, e)); }));
+    return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || 0) - (b.t || 0));
+  }
+  function buildReport() {
+    const recs = doneRecords(), months = new Map();
+    const detail = recs.map(e => {
+      const [y, m, d] = e.d.split('-').map(Number), at = new Date(e.t || 0);
+      const name = e.n || '（任務已刪除）', dream = e.gn || '（夢想已刪除）', key = JSON.stringify([e.d.slice(0, 7), dream, name]);
+      const mm = months.get(key) || { n: 0, min: 0 };
+      mm.n++; mm.min += e.m; months.set(key, mm);
+      return [Date.UTC(y, m - 1, d) / 864e5 + 25569, WD_NAME[new Date(y, m - 1, d).getDay()], (at.getHours() * 60 + at.getMinutes()) / 1440, name, e.m, e.wn || '', dream];
+    });
+    return makeXlsx([
+      { name: '完成紀錄', cols: [['日期', 13, 2], ['星期', 7], ['打卡時間', 11, 3], ['做了什麼', 36], ['分鐘', 8], ['本週目標', 30], ['夢想', 36]], rows: detail },
+      { name: '每月統計', cols: [['月份', 11], ['夢想', 36], ['做了什麼', 36], ['完成次數', 11], ['總小時', 10]], rows: [...months].map(([k, v]) => [...JSON.parse(k), v.n, Math.round(v.min / 6) / 10]) }
+    ]);
+  }
+  $('xlsxBtn').addEventListener('click', async () => {
+    const n = doneRecords().length;
+    if (!n) { toast('還沒有完成紀錄。先到「今日」往右滑完成一項任務。', 'info'); return; }
+    const file = new File([buildReport()], `525完成紀錄-${dkey()}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    // 手機用系統的分享選單（存到檔案、LINE、雲端），電腦直接下載
+    const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast(`📊 已匯出 ${n} 筆完成紀錄。`, 'success');
+  });
 
   // ---------- 備份 ----------
   $('exportBtn').addEventListener('click', () => {
@@ -1706,6 +2002,7 @@
     try { t = localStorage.getItem(TAB_KEY); } catch (e) {}
     if (!SCREENS.includes(t)) t = activeDreams().length ? 'today' : 'filter';
     showTab(t);
+    maybeFocus();
   }
 
   render();
