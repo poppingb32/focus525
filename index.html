@@ -119,7 +119,6 @@
   .body{flex:1;min-width:0}
   .smart-warn{margin:3px 0 0;font-size:12.5px;line-height:1.45;font-weight:700;color:#dc2626;word-break:break-word}
   .night-card .smart-warn{color:#f87171}
-  .toolbar{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
 
   /* ---------- Zones ---------- */
   .zones{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
@@ -422,8 +421,32 @@
   .hist-item{border-top:1px solid var(--line);padding:10px 0;line-height:1.65;word-break:break-word}
   .hist-item p{margin:0}
   .hist-item ul{margin:4px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px}
-  .xlsx-btn{width:100%;justify-content:center;margin-top:14px;padding:13px}
-  .bd-why{font:500 15px/1.6 var(--serif) !important;margin:4px 0 !important;word-break:break-word}
+  .out-card{margin-top:14px}
+  .out-card h3{margin:0 0 10px;font:900 18px/1.4 var(--serif)}
+  .out-card .btn{width:100%;justify-content:center;margin-top:10px;padding:13px}
+  .out-pick{display:flex;flex-wrap:wrap;gap:8px 18px;border:0;margin:0;padding:0;font-size:15px}
+  .out-pick legend{padding:0;margin-bottom:6px;font-size:13.5px;color:var(--muted)}
+  .out-pick label{display:flex;align-items:center;gap:7px;min-height:32px;cursor:pointer}
+  .out-pick input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+  .out-sep{border:0;border-top:1px solid var(--line);margin:18px 0 6px}
+  /* 初衷：一行文字連結，點進去是筆記頁 */
+  .why-link{display:block;width:100%;border:0;background:none;padding:8px 0;margin:2px 0;text-align:left;color:var(--ink);font:500 16px/1.6 var(--serif);cursor:pointer;word-break:break-word}
+  .why-link span{text-decoration:underline;text-decoration-color:#c8bfae;text-underline-offset:4px}
+  .why-link:hover span{text-decoration-color:currentColor}
+  .why-link.none{color:var(--muted)}
+  .big-detail .why-link{font-size:15px;padding:4px 0}
+  @media (max-width:520px){ .big-detail .why-link{text-align:center} }
+  .sheet .note-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 14px}
+  .sheet .note-bar .btn{width:auto;margin:0;padding:9px 18px;font-size:15px}
+  .note-bar small{color:var(--muted);font-size:13px}
+  .sheet .note-dream{font:400 14px/1.6 var(--sans);color:var(--muted);margin:0 0 6px;word-break:break-word}
+  .sheet .note-title,.sheet .note-body{display:block;width:100%;border:0;border-radius:0;background:transparent;color:var(--ink);padding:0;outline:none;resize:none}
+  .sheet .note-title{font:900 25px/1.4 var(--serif) !important;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  .sheet .note-body{font-size:17px !important;line-height:1.8;min-height:55vh;overflow:hidden}
+  .note-title::placeholder,.note-body::placeholder{color:#8f8576}
+  .fc-note{margin:-6px 0 14px;font-size:15px}
+  .fc-note summary{cursor:pointer;color:var(--muted);padding:4px 0}
+  .fc-note p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.75}
 
   @media (max-width:900px){
     .hero{grid-template-columns:1fr}
@@ -440,7 +463,6 @@
     .rank{width:30px;height:30px;font-size:15px}
     .icon-btn{width:34px;height:34px}
     .lamp{width:32px;height:32px}
-    .toolbar .btn{flex:1 1 auto;justify-content:center;font-size:14px;padding:11px 12px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -485,12 +507,6 @@
       <span>目前已列出 <b id="totalCount">0</b> 件</span>
       <span id="smartSummary"></span>
     </div>
-    <div class="toolbar">
-      <button class="btn btn-ghost" id="copyBtn" type="button">📋 複製我的 5/25 聚焦宣言</button>
-      <button class="btn btn-ghost" id="imgBtn" type="button">🖼️ 匯出宣言圖片</button>
-      <button class="btn btn-ghost" id="exportBtn" type="button">💾 匯出備份</button>
-      <button class="btn btn-ghost" id="importBtn" type="button">📂 匯入備份</button>
-    </div>
     <p class="privacy">🔒 本頁面不會儲存您的資料，請放心。<br>所有內容只存在你自己的手機／電腦裡，不會上傳到任何伺服器。</p>
   </section>
 
@@ -521,7 +537,7 @@
     </section>
   </main>
 
-  <p class="tip">💡 可拖曳卡片調整順位，或在兩區之間移動。資料自動儲存在你的瀏覽器中，換手機前記得「匯出備份」。</p>
+  <p class="tip">💡 可拖曳卡片調整順位，或在兩區之間移動。資料自動儲存在你的瀏覽器中，換手機前記得到「主畫面」最下面匯出備份。</p>
   <div class="danger-zone">
     <button class="hold-clear" id="clearBtn" type="button"><i></i><span>🗑 按住 2 秒清空全部目標</span></button>
   </div>
@@ -530,7 +546,19 @@
 <section class="screen narrow" id="scr-home" hidden>
   <div class="x-head"><h2>💧 夢想水杯</h2><p>每一次打卡，都是在幫夢想的水杯注水。</p></div>
   <div id="homeBody"></div>
-  <button class="btn btn-ghost xlsx-btn" id="xlsxBtn" type="button">📊 匯出完成紀錄（Excel）</button>
+  <section class="x-card out-card">
+    <h3>匯出與備份</h3>
+    <fieldset class="out-pick" id="txtPick"><legend>文字檔要放哪些內容？</legend>
+      <label><input type="checkbox" value="filter" checked>篩選</label>
+      <label><input type="checkbox" value="plan" checked>拆解＋初衷</label>
+      <label><input type="checkbox" value="today" checked>今日</label>
+    </fieldset>
+    <button class="btn btn-ghost" id="txtBtn" type="button">📄 匯出文字檔（.txt）</button>
+    <button class="btn btn-ghost" id="xlsxBtn" type="button">📊 匯出完成紀錄（Excel）</button>
+    <hr class="out-sep">
+    <button class="btn btn-ghost" id="exportBtn" type="button">💾 匯出備份</button>
+    <button class="btn btn-ghost" id="importBtn" type="button">📂 匯入備份</button>
+  </section>
 </section>
 
 <section class="screen narrow" id="scr-today" hidden style="position:relative">
@@ -965,7 +993,7 @@
         fired = true; stop();
         try { if (navigator.vibrate) navigator.vibrate(40); } catch (err) {}
         if (!goals.length) { toast('目前沒有目標可以清空。', 'info'); return; }
-        if (!confirm('確定要清空所有目標嗎？此動作無法復原。\n（建議先按「💾 匯出備份」）')) return;
+        if (!confirm('確定要清空所有目標嗎？此動作無法復原。\n（建議先到「主畫面」最下面匯出備份）')) return;
         goals = [];
         commit();
         toast('已清空。重新寫下你的 25 件事吧。', 'info');
@@ -981,10 +1009,9 @@
     return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function manifestoText() {
+  function filterText() {
     const day = byZone('day'), night = byZone('night'), done = byZone('done');
-    const lines = ['【我的巴菲特 5/25 聚焦宣言】', `日期：${today()}`, ''];
-    lines.push('☀️ 白天聚焦區（全力執行，最多 5 件）');
+    const lines = ['【篩選】', '', '☀️ 白天聚焦區（全力執行，最多 5 件）'];
     if (day.length) day.slice(0, DAY_LIMIT).forEach((g, i) => lines.push(`${i + 1}. ${g.text}`));
     else lines.push('（尚未設定）');
     if (day.length > DAY_LIMIT) {
@@ -992,119 +1019,14 @@
       day.slice(DAY_LIMIT).forEach(g => lines.push(`・${g.text}`));
     }
     lines.push('', '🌙 黑夜封鎖清單（在前 5 件完成前，絕不碰觸）');
-    if (night.length) night.forEach(g => lines.push(`🔒 ${g.text}`));
+    if (night.length) night.forEach(g => lines.push(`・${g.text}`));
     else lines.push('（尚未設定）');
     if (done.length) {
       lines.push('', '✅ 已完成');
       done.forEach(g => lines.push(`✓ ${g.text}`));
     }
-    lines.push('', '「成功的人和非常成功的人之間的差別，在於非常成功的人幾乎對所有事都說不。」— 華倫・巴菲特');
     return lines.join('\n');
   }
-
-  $('copyBtn').addEventListener('click', async () => {
-    if (!goals.length) { toast('目前還沒有目標可以複製。', 'info'); return; }
-    const text = manifestoText();
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-      ta.remove();
-    }
-    toast(ok ? '📋 已複製你的 5/25 聚焦宣言到剪貼簿！' : '複製失敗，請檢查瀏覽器權限。', ok ? 'success' : 'danger');
-  });
-
-  // ---------- Export image (canvas) ----------
-  function wrapText(ctx, text, maxW) {
-    const out = []; let line = '';
-    for (const ch of text) {
-      const test = line + ch;
-      if (ctx.measureText(test).width > maxW && line) { out.push(line); line = ch; }
-      else line = test;
-    }
-    if (line) out.push(line);
-    return out;
-  }
-
-  $('imgBtn').addEventListener('click', async () => {
-    if (!goals.length) { toast('目前還沒有目標可以匯出。', 'info'); return; }
-    try { await document.fonts.ready; } catch (e) {}
-    const W = 1080, P = 72, ITEM_FONT = "500 34px 'Noto Sans TC', sans-serif", LH = 50;
-    const c = document.createElement('canvas');
-    const ctx = c.getContext('2d');
-    const day = byZone('day').slice(0, DAY_LIMIT), night = byZone('night'), done = byZone('done');
-
-    ctx.font = ITEM_FONT;
-    const dayLines = day.map(g => wrapText(ctx, g.text, W - P * 2 - 90));
-    const nightLines = night.map(g => wrapText(ctx, g.text, W - P * 2 - 70));
-    const blockH = arr => arr.reduce((s, l) => s + l.length * LH + 22, 0);
-
-    const headH = 260;
-    const dayH = 120 + Math.max(blockH(dayLines), 60) + 40;
-    const nightH = 120 + Math.max(blockH(nightLines), 60) + 40;
-    const footH = done.length ? 170 : 130;
-    c.width = W; c.height = headH + dayH + nightH + footH;
-
-    // header
-    ctx.fillStyle = '#1c1917'; ctx.fillRect(0, 0, W, headH);
-    ctx.fillStyle = '#f59e0b'; ctx.font = "700 24px 'Noto Sans TC', sans-serif";
-    ctx.fillText('WARREN BUFFETT · 5/25 RULE', P, 96);
-    ctx.fillStyle = '#ffffff'; ctx.font = "900 60px 'Noto Serif TC', serif";
-    ctx.fillText('我的 5/25 聚焦宣言', P, 172);
-    ctx.fillStyle = '#a8a29e'; ctx.font = "400 26px 'Noto Sans TC', sans-serif";
-    ctx.fillText(today(), P, 220);
-
-    // day
-    let y = headH;
-    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, y, W, dayH);
-    ctx.fillStyle = '#78350f'; ctx.font = "900 40px 'Noto Serif TC', serif";
-    ctx.fillText('☀ 白天聚焦區　全力執行', P, y + 80);
-    y += 120;
-    if (!day.length) { ctx.fillStyle = '#b08a4e'; ctx.font = ITEM_FONT; ctx.fillText('（尚未設定）', P, y + 36); }
-    dayLines.forEach((lines, i) => {
-      const cy = y + 22;
-      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(P + 26, cy, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = "900 30px 'Noto Serif TC', serif"; ctx.textAlign = 'center';
-      ctx.fillText(String(i + 1), P + 26, cy + 11); ctx.textAlign = 'left';
-      ctx.fillStyle = '#1c1917'; ctx.font = ITEM_FONT;
-      lines.forEach((ln, j) => ctx.fillText(ln, P + 80, y + 34 + j * LH));
-      y += lines.length * LH + 22;
-    });
-
-    // night
-    y = headH + dayH;
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, y, W, nightH);
-    for (let x = -40; x < W + 40; x += 48) {
-      ctx.fillStyle = 'rgba(250,204,21,.5)';
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y); ctx.lineTo(x + 16, y + 10); ctx.lineTo(x - 8, y + 10); ctx.fill();
-    }
-    ctx.fillStyle = '#e2e8f0'; ctx.font = "900 40px 'Noto Serif TC', serif";
-    ctx.fillText('☾ 黑夜封鎖清單　絕不碰觸', P, y + 84);
-    y += 124;
-    ctx.font = ITEM_FONT;
-    if (!night.length) { ctx.fillStyle = '#64748b'; ctx.fillText('（尚未設定）', P, y + 36); }
-    nightLines.forEach(lines => {
-      ctx.fillStyle = '#475569'; ctx.font = "400 30px 'Noto Sans TC', sans-serif"; ctx.fillText('🔒', P, y + 34);
-      ctx.fillStyle = 'rgba(203,213,225,.6)'; ctx.font = ITEM_FONT;
-      lines.forEach((ln, j) => ctx.fillText(ln, P + 60, y + 34 + j * LH));
-      y += lines.length * LH + 22;
-    });
-
-    // footer
-    y = headH + dayH + nightH;
-    ctx.fillStyle = '#f4efe4'; ctx.fillRect(0, y, W, footH);
-    ctx.fillStyle = '#6b6257'; ctx.font = "500 26px 'Noto Sans TC', sans-serif";
-    if (done.length) { ctx.fillStyle = '#15803d'; ctx.fillText(`✓ 已完成 ${done.length} 件核心目標`, P, y + 56); ctx.fillStyle = '#6b6257'; }
-    ctx.fillText('說「不」，才是真正的專注。', P, y + (done.length ? 110 : 76));
-
-    const a = document.createElement('a');
-    a.download = `我的525聚焦宣言-${today().replace(/\//g, '')}.png`;
-    a.href = c.toDataURL('image/png');
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('🖼️ 宣言圖片已產生並下載。', 'success');
-  });
 
   // ---------- Toast ----------
   function toast(text, type = 'info') {
@@ -1155,7 +1077,7 @@
 
   // 各層 SMART：年度看 S/M/T、月與週看 S/M（期限已隱含）、每日任務看 S
   function levelWarn(text, level) {
-    if (level === 'why' || !text || !text.trim()) return '';
+    if (!text || !text.trim()) return '';
     const res = smartCheck(text);
     const need = level === 'year' ? ['S', 'M', 'T'] : level === 'task' ? ['S'] : ['S', 'M'];
     const miss = res.missing.filter(k => need.includes(k));
@@ -1298,7 +1220,7 @@
       <div>${cupSvg([{ c: p.color, f }], 150, 200, [0.25, 0.5, 0.75], riseOf(g.id, cap, 190))}</div>
       <div class="bd-info">
         <h3>${esc(g.text)}</h3>
-        ${p.why ? `<p class="bd-why">初衷：${esc(p.why)}</p>` : ''}
+        ${whyLink(g.id, p)}
         <p class="bd-big">${pct}%</p>
         <p>${cap ? `已注入 <b>${hrs(w)}</b> 小時 ／ 年度 ${hrs(cap)} 小時` : '還沒安排每日任務，先到「拆解」設定。'}</p>
         <p class="bd-note">滿杯 = 照目前的每週計畫持續做滿一年；刻度 = 每 3 個月。</p>
@@ -1481,7 +1403,7 @@
     const selM = p.months.find(q => q.id === plSel[g.id]);
     let h = `<div class="x-card pl-dream" style="--c:${p.color}"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>`;
     if (p.adj) h += `<div class="adj-bar"><b>🧭 調整中：${esc(p.adj.reason)}</b>直接改下面的目標，改字、刪除、新增都可以。改好後按最下面的「完成調整」。</div>`;
-    h += `<p class="pl-lv">❤️ 初衷：為什麼想做這件事？</p>${field('why', g.id, p.why, 'why', '例：想讓更多人不再被理財課騙')}`;
+    h += whyLink(g.id, p);
     h += `<div class="steps" data-gid="${g.id}"><button type="button" class="on" data-col="0">🎯 年度</button><em>›</em><button type="button" data-col="1">📅 本月</button><em>›</em><button type="button" data-col="2">🗓 本週＋每日</button></div>`;
     h += `<p class="swipe-hint">👉 往右滑進入下一層</p><div class="lane" data-gid="${g.id}">`;
 
@@ -1522,6 +1444,44 @@
       : `<button type="button" class="btn btn-ghost" data-adj="open" data-gid="${g.id}">🧭 階段性調整</button>`) + `</div>`;
     return h + historyHtml(p) + `</div>`;
   }
+
+  // ---------- 初衷筆記：why 是標題，note 是內文 ----------
+  const whyLabel = p => p.why || (p.note || '').trim().split('\n')[0];
+  function whyLink(gid, p) {
+    const t = whyLabel(p);
+    return `<button type="button" class="why-link${t ? '' : ' none'}" data-note="${gid}">❤️ <span>${t ? '初衷：' + esc(t) : '寫下初衷：為什麼想做這件事？'}</span> ›</button>`;
+  }
+  function openNote(gid) {
+    const g = goals.find(x => x.id === gid), p = plan.dreams[gid];
+    if (!g || !p) return;
+    openSheet(`<div class="note-bar"><small id="noteState">邊寫邊自動儲存</small><button type="button" class="btn btn-primary" data-sh="note">完成</button></div>
+      <h2 class="note-dream" id="sheetTitle" tabindex="-1">初衷・${esc(g.text)}</h2>
+      <input class="note-title" id="noteTitle" data-gid="${gid}" maxlength="120" value="${esc(p.why || '')}" placeholder="標題" aria-label="標題" enterkeyhint="next" autocomplete="off">
+      <textarea class="note-body" id="noteBody" data-gid="${gid}" maxlength="20000" placeholder="為什麼想做這件事？想到什麼就寫什麼。" aria-label="內文"></textarea>`);
+    $('noteBody').value = p.note || '';
+    growNote();
+  }
+  function growNote() {
+    const b = $('noteBody'), s = $('sheet'), top = s.scrollTop;
+    b.style.height = 'auto'; b.style.height = b.scrollHeight + 'px';
+    s.scrollTop = top;
+  }
+  $('sheet').addEventListener('input', e => {
+    const i = e.target, p = plan.dreams[i.dataset.gid];
+    if (!p) return;
+    if (i.id === 'noteTitle') p.why = i.value.trim();
+    else if (i.id === 'noteBody') { p.note = i.value; growNote(); }
+    else return;
+    touchPlan();
+    $('noteState').textContent = '已儲存';
+  });
+  $('sheet').addEventListener('keydown', e => {
+    if (e.target.id === 'noteTitle' && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $('noteBody').focus(); }
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-note]');
+    if (b) openNote(b.dataset.note);
+  });
 
   // ---------- 對焦（太久沒打卡）與階段性調整 ----------
   const md = ts => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
@@ -1586,6 +1546,7 @@
       <p class="sheet-lead">你有 ${gap} 天沒有打卡了。漏掉的不用補，先想清楚為什麼開始，再決定要繼續，還是換個做法。</p>
       ${activeDreams().map(({ g, p }) => `<div class="fc-dream"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>
         ${p.why ? `<p class="fc-old"><small>你之前寫的是</small>${esc(p.why)}</p>` : ''}
+        ${(p.note || '').trim() ? `<details class="fc-note"><summary>看我寫過的初衷筆記</summary><p>${esc(p.note.trim())}</p></details>` : ''}
         <label for="why-${g.id}">${p.why ? '現在還是這個原因嗎？不一樣就重寫' : '當初為什麼想做這件事？'}</label>
         <textarea id="why-${g.id}" data-why="${g.id}" rows="2" maxlength="120" placeholder="${p.why ? '一樣的話可以留空' : '例：想讓更多人不再被理財課騙'}"></textarea>
         <button type="button" class="btn btn-ghost" data-sh="adjust" data-gid="${g.id}">🧭 方向變了，我要調整</button></div>`).join('')}
@@ -1623,6 +1584,7 @@
   function diffPlan(a, b) {
     const out = [];
     if ((a.why || '') !== (b.why || '')) out.push(`初衷：${a.why || '（空白）'} → ${b.why || '（空白）'}`);
+    if ((a.note || '') !== (b.note || '')) out.push('初衷筆記：內文有修改');
     if ((a.year || '') !== (b.year || '')) out.push(`年度：${a.year || '（空白）'} → ${b.year || '（空白）'}`);
     [['months', '本月', x => x.text], ['weeks', '本週', x => x.text], ['tasks', '每日', taskText]].forEach(([k, name, txt]) => {
       a[k].forEach(o => {
@@ -1671,13 +1633,14 @@
     if (!b) return;
     const act = b.dataset.sh, gid = b.dataset.gid;
     if (act === 'close') closeSheet();
+    else if (act === 'note') { closeSheet(); refreshExtra(); }
     else if (act === 'snooze') { saveWhys(); plan.focusSnooze = dkey(); savePlan(); closeSheet(); refreshExtra(); }
     else if (act === 'go') { saveWhys(); plan.focusAt = dkey(); savePlan(); closeSheet(); showTab('today'); }
     else if (act === 'adjust') { saveWhys(); plan.focusAt = dkey(); savePlan(); openAdjust(gid); }
     else if (act === 'begin') {
       const ta = $('adjReason'), reason = ta.value.trim().replace(/\s+/g, ' '), p = plan.dreams[gid];
       if (!reason) { toast('先用一句話寫下原因，以後回頭看才知道為什麼改。', 'info'); ta.focus(); return; }
-      p.adj = { reason, snap: JSON.parse(JSON.stringify({ why: p.why || '', year: p.year || '', months: p.months, weeks: p.weeks, tasks: p.tasks })) };
+      p.adj = { reason, snap: JSON.parse(JSON.stringify({ why: p.why || '', note: p.note || '', year: p.year || '', months: p.months, weeks: p.weeks, tasks: p.tasks })) };
       touchPlan(); closeSheet(); gotoDream(gid);
     }
   });
@@ -1740,12 +1703,12 @@
   function toggleDream(id) {
     if (plan.dreams[id]) {
       const p = plan.dreams[id];
-      if ((p.year || p.why || p.months.length || p.history) && !confirm('停止拆解這個夢想？初衷、已規劃的年、月、週、日目標和調整紀錄會被刪除（過去的打卡紀錄會保留）。')) return;
+      if ((p.year || p.why || p.note || p.months.length || p.history) && !confirm('停止拆解這個夢想？初衷、已規劃的年、月、週、日目標和調整紀錄會被刪除（過去的打卡紀錄會保留）。')) return;
       delete plan.dreams[id];
     } else {
       if (activeDreams().length >= MAX_DREAMS) { toast(`一次最多拆解 ${MAX_DREAMS} 個夢想——先把最重要的做深，再擴張。`, 'info'); return; }
       const used = Object.values(plan.dreams).map(p => p.color);
-      plan.dreams[id] = { color: COLORS.find(c => !used.includes(c)) || COLORS[0], why: '', year: '', months: [], weeks: [], tasks: [], since: Date.now() };
+      plan.dreams[id] = { color: COLORS.find(c => !used.includes(c)) || COLORS[0], why: '', note: '', year: '', months: [], weeks: [], tasks: [], since: Date.now() };
     }
     touchPlan(); refreshExtra();
   }
@@ -1822,7 +1785,7 @@
   pb.addEventListener('change', e => {
     const i = e.target;
     if (i.classList.contains('pl-in')) {
-      if (i.dataset.kind === 'year' || i.dataset.kind === 'why') { if (plan.dreams[i.dataset.id]) plan.dreams[i.dataset.id][i.dataset.kind] = i.value.trim(); }
+      if (i.dataset.kind === 'year') { if (plan.dreams[i.dataset.id]) plan.dreams[i.dataset.id].year = i.value.trim(); }
       else { const n = findNode(i.dataset.kind, i.dataset.id); if (n) n.text = i.value.trim(); }
       touchPlan();
     } else if (i.classList.contains('pl-min')) {
@@ -1951,27 +1914,76 @@
     const n = doneRecords().length;
     if (!n) { toast('還沒有完成紀錄。先到「今日」往右滑完成一項任務。', 'info'); return; }
     const file = new File([buildReport()], `525完成紀錄-${dkey()}.xlsx`, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    // 手機用系統的分享選單（存到檔案、LINE、雲端），電腦直接下載
-    const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
+    if (await saveFile(file)) toast(`📊 已匯出 ${n} 筆完成紀錄。`, 'success');
+  });
+
+  function downloadFile(file) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file); a.download = file.name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    toast(`📊 已匯出 ${n} 筆完成紀錄。`, 'success');
+  }
+  // 手機用系統的分享選單（存到檔案、LINE、雲端），電腦直接下載；有下載才回傳 true
+  async function saveFile(file) {
+    const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return false; } catch (e) { if (e.name === 'AbortError') return false; }
+    }
+    downloadFile(file);
+    return true;
+  }
+
+  // ---------- 匯出文字檔（.txt） ----------
+  function planText() {
+    const L = ['【拆解】'], ds = activeDreams();
+    if (!ds.length) L.push('', '（還沒有拆解的夢想）');
+    ds.forEach(({ g, p }) => {
+      const note = (p.note || '').trim();
+      L.push('', `■ 夢想：${g.text}`, '', `❤️ 初衷：${p.why || (note ? '' : '（還沒寫）')}`);
+      if (note) L.push(note);
+      L.push('', `🎯 年度目標：${p.year || '（尚未設定）'}`);
+      if (p.adj) L.push(`🧭 調整中：${p.adj.reason}`);
+      p.months.forEach(m => {
+        L.push(`📅 本月目標：${m.text}`);
+        p.weeks.filter(w => w.mid === m.id).forEach(w => {
+          L.push(`　🗓 本週目標：${w.text}`);
+          p.tasks.filter(t => t.wid === w.id).forEach(t => L.push(`　　・${taskText(t)}`));
+        });
+      });
+      if ((p.history || []).length) {
+        L.push('', '調整紀錄');
+        p.history.forEach(x => {
+          L.push(x.k === 'why' ? `・${dkey(new Date(x.at))} 重新對焦，改寫初衷` : `・${dkey(new Date(x.from))}～${dkey(new Date(x.at))}，打卡 ${x.days} 天，累積 ${hrs(x.min)} 小時。調整原因：${x.reason}`);
+          x.changes.forEach(c => L.push(`　　${c}`));
+        });
+      }
+    });
+    return L.join('\n');
+  }
+  function todayText() {
+    const st = todayStats(), d = new Date();
+    const L = ['【今日】', `${today()}（星期${WD_NAME[d.getDay()]}）`, ''];
+    if (!st.items.length) { L.push('今天沒有排定的任務'); return L.join('\n'); }
+    L.push(`完成 ${st.done} / ${st.items.length} 項，${st.doneMin} / ${st.planned} 分鐘，連續打卡 ${streak()} 天`, '');
+    st.items.forEach(x => {
+      const e = st.log[x.t.id];
+      L.push(`${!e ? '□ 未完成' : e.s === 'done' ? '✓ 已完成' : '－ 已略過'}　${x.t.text}（${x.t.min} 分）`);
+    });
+    return L.join('\n');
+  }
+  $('txtBtn').addEventListener('click', async () => {
+    const make = { filter: filterText, plan: planText, today: todayText };
+    const parts = [...$('txtPick').querySelectorAll('input:checked')].map(i => make[i.value]());
+    if (!parts.length) { toast('先勾選至少一項要匯出的內容。', 'info'); return; }
+    // 開頭的 BOM 讓手機和記事本都認得是 UTF-8，中文才不會變亂碼
+    const text = '\ufeff' + [`巴菲特 5/25 專注力濾網\n匯出日期：${today()}`, ...parts].join('\n\n--------------------\n\n') + '\n';
+    if (await saveFile(new File([text], `525文字紀錄-${dkey()}.txt`, { type: 'text/plain' }))) toast('📄 文字檔已匯出。', 'success');
   });
 
   // ---------- 備份 ----------
   $('exportBtn').addEventListener('click', () => {
     const data = { app: 'buffett-525', version: 1, exportedAt: new Date().toISOString(), goals, plan };
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `525聚焦備份-${dkey()}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    downloadFile(new File([JSON.stringify(data)], `525聚焦備份-${dkey()}.json`, { type: 'application/json' }));
     toast('💾 備份檔已下載。換手機或清除瀏覽器前，用「匯入備份」就能還原。', 'success');
   });
   $('importBtn').addEventListener('click', () => $('importFile').click());
