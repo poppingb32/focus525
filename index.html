@@ -443,6 +443,19 @@
   .sheet .note-title,.sheet .note-body{display:block;width:100%;border:0;border-radius:0;background:transparent;color:var(--ink);padding:0;outline:none;resize:none}
   .sheet .note-title{font:900 25px/1.4 var(--serif) !important;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
   .sheet .note-body{font-size:17px !important;line-height:1.8;min-height:55vh;overflow:hidden}
+  .sheet .note-bar .note-back,.sheet .note-bar .note-del{border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:10px 0;cursor:pointer}
+  .sheet .note-bar .note-del{color:#b91c1c;font-weight:400}
+  .nl-group{margin:22px 0 0}
+  .nl-group h3{margin:0 0 8px;font:900 17px/1.45 var(--serif);display:flex;gap:8px;align-items:center;word-break:break-word}
+  .nl-group h3 small{flex:none;font:400 13px/1.4 var(--sans);color:var(--muted)}
+  .nl-box{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .nl-box button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:12px 14px;text-align:left;font:inherit;cursor:pointer}
+  .nl-box button:last-child{border-bottom:0}
+  .nl-box button:active{background:#f6f0e3}
+  .nl-box b,.nl-box small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nl-box b{font-size:16px;line-height:1.5}
+  .nl-box small{font-size:14px;line-height:1.5;color:var(--muted)}
+  .nl-box .nl-add{font-size:15px;font-weight:700;color:var(--amber)}
   .note-title::placeholder,.note-body::placeholder{color:#8f8576}
   .fc-note{margin:-6px 0 14px;font-size:15px}
   .fc-note summary{cursor:pointer;color:var(--muted);padding:4px 0}
@@ -882,7 +895,7 @@
       case 'edit':
         startEdit(g, item); break;
       case 'delete':
-        if (plan.dreams[id] && !confirm('這個目標已經有拆解計畫和打卡進度，刪除後會一起消失，無法復原。\n\n只是想改字的話，請按 ✏️ 修改就好。\n確定要刪除嗎？')) return;
+        if (plan.dreams[id] && !confirm('這個目標已經有拆解計畫、初衷筆記和打卡進度，刪除後會一起消失，無法復原。\n\n只是想改字的話，請按 ✏️ 修改就好。\n確定要刪除嗎？')) return;
         goals = goals.filter(x => x.id !== id);
         commit();
         break;
@@ -1445,20 +1458,51 @@
     return h + historyHtml(p) + `</div>`;
   }
 
-  // ---------- 初衷筆記：why 是標題，note 是內文 ----------
-  const whyLabel = p => p.why || (p.note || '').trim().split('\n')[0];
+  // ---------- 初衷筆記 ----------
+  // 每個夢想的第一則固定是「初衷」（why 標題、note 內文），其他筆記放在 notes: [{id, title, body, at}]
+  const firstLine = t => (t || '').trim().split('\n')[0].trim();
+  const whyLabel = p => p.why || firstLine(p.note);
+  const extraNotes = p => (p.notes || []).filter(n => n.title.trim() || n.body.trim()).sort((a, b) => b.at - a.at);
   function whyLink(gid, p) {
-    const t = whyLabel(p);
-    return `<button type="button" class="why-link${t ? '' : ' none'}" data-note="${gid}">❤️ <span>${t ? '初衷：' + esc(t) : '寫下初衷：為什麼想做這件事？'}</span> ›</button>`;
+    const t = whyLabel(p), n = extraNotes(p).length;
+    return `<button type="button" class="why-link${t ? '' : ' none'}" data-note="${gid}">❤️ <span>${t ? '初衷：' + esc(t) : '寫下初衷：為什麼想做這件事？'}</span>${n ? `（還有 ${n} 則筆記）` : ''} ›</button>`;
   }
-  function openNote(gid) {
-    const g = goals.find(x => x.id === gid), p = plan.dreams[gid];
-    if (!g || !p) return;
-    openSheet(`<div class="note-bar"><small id="noteState">邊寫邊自動儲存</small><button type="button" class="btn btn-primary" data-sh="note">完成</button></div>
-      <h2 class="note-dream" id="sheetTitle" tabindex="-1">初衷・${esc(g.text)}</h2>
-      <input class="note-title" id="noteTitle" data-gid="${gid}" maxlength="120" value="${esc(p.why || '')}" placeholder="標題" aria-label="標題" enterkeyhint="next" autocomplete="off">
-      <textarea class="note-body" id="noteBody" data-gid="${gid}" maxlength="20000" placeholder="為什麼想做這件事？想到什麼就寫什麼。" aria-label="內文"></textarea>`);
-    $('noteBody').value = p.note || '';
+  function noteWhen(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (dkey(d) === dkey()) return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return (d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '/') + md(ts);
+  }
+  let listFrom = '', listTop = 0;
+  // 筆記清單：從哪個目標點進來，那個目標就排最前面
+  function openNoteList(gid, top = 0) {
+    listFrom = gid;
+    let cleaned = false;
+    Object.values(plan.dreams).forEach(p => { const keep = extraNotes(p); if (p.notes && keep.length !== p.notes.length) { p.notes = keep; cleaned = true; } });
+    if (cleaned) savePlan();
+    const row = (g, nid, title, body, at, tag) => {
+      const lines = body.trim().split('\n').map(x => x.trim()).filter(Boolean);
+      const head = title || lines.shift() || '還沒寫，點這裡開始寫';
+      const sub = [tag, noteWhen(at), lines.join(' ').slice(0, 80)].filter(Boolean).join('　');
+      return `<button type="button" data-sh="edit" data-gid="${g}" data-nid="${nid}"><b>${esc(head)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+    };
+    const gs = goals.filter(g => plan.dreams[g.id]).sort((a, b) => (b.id === gid) - (a.id === gid));
+    openSheet(`<div class="note-bar"><span></span><button type="button" class="btn btn-primary" data-sh="note">完成</button></div>
+      <h2 id="sheetTitle" tabindex="-1">初衷筆記</h2>
+      ${gs.map(g => {
+        const p = plan.dreams[g.id], state = { done: '已完成', night: '封鎖中' }[g.zone];
+        return `<section class="nl-group"><h3><span class="tk-dot" style="background:${p.color}"></span><span>${esc(g.text)}</span>${state ? `<small>${state}</small>` : ''}</h3><div class="nl-box">${row(g.id, '', p.why || '', p.note || '', p.noteAt, '❤️ 初衷')}${extraNotes(p).map(n => row(g.id, n.id, n.title, n.body, n.at, '')).join('')}<button type="button" class="nl-add" data-sh="newnote" data-gid="${g.id}">＋ 新增筆記</button></div></section>`;
+      }).join('')}`);
+    $('sheet').scrollTop = top;
+  }
+  function openNote(gid, nid) {
+    const g = goals.find(x => x.id === gid), p = plan.dreams[gid], n = nid && p && (p.notes || []).find(x => x.id === nid);
+    if (!g || !p || (nid && !n)) return;
+    openSheet(`<div class="note-bar"><button type="button" class="note-back" data-sh="list">‹ 全部筆記</button><small id="noteState">自動儲存</small>${n ? `<button type="button" class="note-del" data-sh="delnote" data-gid="${gid}" data-nid="${nid}">刪除</button>` : '<span></span>'}</div>
+      <h2 class="note-dream" id="sheetTitle" tabindex="-1">${n ? '筆記' : '❤️ 初衷'}・${esc(g.text)}</h2>
+      <input class="note-title" id="noteTitle" data-gid="${gid}" data-nid="${nid || ''}" maxlength="120" value="${esc((n ? n.title : p.why) || '')}" placeholder="標題" aria-label="標題" enterkeyhint="next" autocomplete="off">
+      <textarea class="note-body" id="noteBody" data-gid="${gid}" data-nid="${nid || ''}" maxlength="20000" placeholder="${n ? '想到什麼就寫什麼。' : '為什麼想做這件事？想到什麼就寫什麼。'}" aria-label="內文"></textarea>`);
+    $('noteBody').value = (n ? n.body : p.note) || '';
     growNote();
   }
   function growNote() {
@@ -1469,9 +1513,17 @@
   $('sheet').addEventListener('input', e => {
     const i = e.target, p = plan.dreams[i.dataset.gid];
     if (!p) return;
-    if (i.id === 'noteTitle') p.why = i.value.trim();
-    else if (i.id === 'noteBody') { p.note = i.value; growNote(); }
-    else return;
+    const isTitle = i.id === 'noteTitle';
+    if (!isTitle && i.id !== 'noteBody') return;
+    if (i.dataset.nid) {
+      const n = (p.notes || []).find(x => x.id === i.dataset.nid);
+      if (!n) return;
+      n[isTitle ? 'title' : 'body'] = i.value; n.at = Date.now();
+    } else {
+      if (isTitle) p.why = i.value.trim(); else p.note = i.value;
+      p.noteAt = Date.now();
+    }
+    if (!isTitle) growNote();
     touchPlan();
     $('noteState').textContent = '已儲存';
   });
@@ -1480,7 +1532,7 @@
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-note]');
-    if (b) openNote(b.dataset.note);
+    if (b) openNoteList(b.dataset.note);
   });
 
   // ---------- 對焦（太久沒打卡）與階段性調整 ----------
@@ -1546,7 +1598,7 @@
       <p class="sheet-lead">你有 ${gap} 天沒有打卡了。漏掉的不用補，先想清楚為什麼開始，再決定要繼續，還是換個做法。</p>
       ${activeDreams().map(({ g, p }) => `<div class="fc-dream"><h3><span class="tk-dot" style="background:${p.color}"></span>${esc(g.text)}</h3>
         ${p.why ? `<p class="fc-old"><small>你之前寫的是</small>${esc(p.why)}</p>` : ''}
-        ${(p.note || '').trim() ? `<details class="fc-note"><summary>看我寫過的初衷筆記</summary><p>${esc(p.note.trim())}</p></details>` : ''}
+        ${(p.note || '').trim() || extraNotes(p).length ? `<details class="fc-note"><summary>看我寫過的初衷筆記</summary>${(p.note || '').trim() ? `<p>${esc(p.note.trim())}</p>` : ''}${extraNotes(p).map(n => `<p>${n.title.trim() ? `<b>${esc(n.title.trim())}</b>\n` : ''}${esc(n.body.trim())}</p>`).join('')}</details>` : ''}
         <label for="why-${g.id}">${p.why ? '現在還是這個原因嗎？不一樣就重寫' : '當初為什麼想做這件事？'}</label>
         <textarea id="why-${g.id}" data-why="${g.id}" rows="2" maxlength="120" placeholder="${p.why ? '一樣的話可以留空' : '例：想讓更多人不再被理財課騙'}"></textarea>
         <button type="button" class="btn btn-ghost" data-sh="adjust" data-gid="${g.id}">🧭 方向變了，我要調整</button></div>`).join('')}
@@ -1634,6 +1686,19 @@
     const act = b.dataset.sh, gid = b.dataset.gid;
     if (act === 'close') closeSheet();
     else if (act === 'note') { closeSheet(); refreshExtra(); }
+    else if (act === 'list') openNoteList(listFrom, listTop);
+    else if (act === 'edit') { listTop = $('sheet').scrollTop; openNote(gid, b.dataset.nid); }
+    else if (act === 'newnote') {
+      const p = plan.dreams[gid], id = uid();
+      listTop = $('sheet').scrollTop;
+      (p.notes = p.notes || []).push({ id, title: '', body: '', at: Date.now() });
+      openNote(gid, id); $('noteTitle').focus();
+    } else if (act === 'delnote') {
+      const p = plan.dreams[gid], n = p.notes.find(x => x.id === b.dataset.nid);
+      if ((n.title.trim() || n.body.trim()) && !confirm('刪除這則筆記？刪除後無法復原。')) return;
+      p.notes = p.notes.filter(x => x !== n);
+      savePlan(); openNoteList(listFrom, listTop);
+    }
     else if (act === 'snooze') { saveWhys(); plan.focusSnooze = dkey(); savePlan(); closeSheet(); refreshExtra(); }
     else if (act === 'go') { saveWhys(); plan.focusAt = dkey(); savePlan(); closeSheet(); showTab('today'); }
     else if (act === 'adjust') { saveWhys(); plan.focusAt = dkey(); savePlan(); openAdjust(gid); }
@@ -1703,7 +1768,7 @@
   function toggleDream(id) {
     if (plan.dreams[id]) {
       const p = plan.dreams[id];
-      if ((p.year || p.why || p.note || p.months.length || p.history) && !confirm('停止拆解這個夢想？初衷、已規劃的年、月、週、日目標和調整紀錄會被刪除（過去的打卡紀錄會保留）。')) return;
+      if ((p.year || p.why || p.note || extraNotes(p).length || p.months.length || p.history) && !confirm('停止拆解這個夢想？初衷和筆記、已規劃的年、月、週、日目標和調整紀錄會被刪除（過去的打卡紀錄會保留）。')) return;
       delete plan.dreams[id];
     } else {
       if (activeDreams().length >= MAX_DREAMS) { toast(`一次最多拆解 ${MAX_DREAMS} 個夢想——先把最重要的做深，再擴張。`, 'info'); return; }
@@ -1941,6 +2006,7 @@
       const note = (p.note || '').trim();
       L.push('', `■ 夢想：${g.text}`, '', `❤️ 初衷：${p.why || (note ? '' : '（還沒寫）')}`);
       if (note) L.push(note);
+      extraNotes(p).forEach(n => { L.push('', `📝 筆記：${n.title.trim() || firstLine(n.body)}`); if (n.title.trim() && n.body.trim()) L.push(n.body.trim()); else if (n.body.trim().includes('\n')) L.push(n.body.trim().split('\n').slice(1).join('\n')); });
       L.push('', `🎯 年度目標：${p.year || '（尚未設定）'}`);
       if (p.adj) L.push(`🧭 調整中：${p.adj.reason}`);
       p.months.forEach(m => {
